@@ -11,7 +11,6 @@ export const SIDEBAR_PAGE_LABELS: Record<SidebarPage, string> = {
 };
 
 export const GUIDE_LABEL = "使用指南";
-export const WORKSPACE_LABEL = "工作区";
 
 export function useSidebarNav() {
 	const [open, setOpen] = useState(readOpen);

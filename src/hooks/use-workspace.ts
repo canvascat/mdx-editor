@@ -764,6 +764,36 @@ export function useWorkspace() {
 		await removeWorkspace(id);
 	}, [removeWorkspace]);
 
+	const activateWorkspace = useCallback(
+		async (id: string) => {
+			const entry = workspacesRef.current.find((item) => item.id === id);
+			if (!entry) {
+				return;
+			}
+			if (entry.restorePending) {
+				await restoreWorkspace(id);
+				return;
+			}
+			if (entry.kind === "file") {
+				if (currentFileRef.current?.workspaceId === id) {
+					setActiveWorkspaceId(id);
+					return;
+				}
+				if (!entry.handle) {
+					setActiveWorkspaceId(id);
+					return;
+				}
+				if (!(await confirmLeaveIfDirty())) {
+					return;
+				}
+				await loadFileHandle(entry.handle as FileSystemFileHandle, entry.name, null, entry.id);
+				return;
+			}
+			setActiveWorkspaceId(id);
+		},
+		[confirmLeaveIfDirty, loadFileHandle, restoreWorkspace],
+	);
+
 	const openTreeFile = useCallback(
 		async (node: TreeNode, workspaceId = activeWorkspaceIdRef.current) => {
 			if (node.kind !== "file") {
@@ -1190,6 +1220,7 @@ export function useWorkspace() {
 		workspaces,
 		treesById,
 		activeWorkspaceId,
+		activeWorkspace,
 		directoryHandle,
 		directoryName,
 		tree,
@@ -1206,6 +1237,7 @@ export function useWorkspace() {
 		restoreWorkspace,
 		removeWorkspace,
 		closeFolder,
+		activateWorkspace,
 		openFile,
 		openTreeFile,
 		save,

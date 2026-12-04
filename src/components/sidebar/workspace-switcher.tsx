@@ -1,0 +1,103 @@
+import { CheckIcon, ChevronsUpDownIcon, FileIcon, FolderIcon, XIcon } from "lucide-react";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { Workspace } from "@/hooks/use-workspace";
+import { cn } from "@/lib/utils";
+
+type WorkspaceSwitcherProps = {
+	workspace: Workspace;
+};
+
+export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
+	const { workspaces, activeWorkspace, capabilities } = workspace;
+	const title = activeWorkspace?.name ?? "mdx-editor";
+
+	return (
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				render={
+					<button
+						type="button"
+						title="切换工作区"
+						className="flex min-w-0 flex-1 items-center gap-1 rounded-md px-1 text-left text-xs font-medium hover:bg-sidebar-accent"
+					/>
+				}
+			>
+				<span className="min-w-0 flex-1 truncate">{title}</span>
+				<ChevronsUpDownIcon className="size-3 shrink-0 opacity-70" />
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="start" side="bottom" sideOffset={6} className="w-72">
+				<DropdownMenuLabel>最近工作区</DropdownMenuLabel>
+				{workspaces.length === 0 ? (
+					<div className="px-1.5 py-1.5 text-xs text-muted-foreground">还没有工作区</div>
+				) : (
+					workspaces.map((entry) => {
+						const active = entry.id === activeWorkspace?.id;
+						return (
+							<DropdownMenuItem
+								key={entry.id}
+								className={cn("text-xs", active && "bg-accent")}
+								onClick={() => {
+									void workspace.activateWorkspace(entry.id);
+								}}
+							>
+								{active ? (
+									<CheckIcon className="size-3.5" />
+								) : entry.kind === "directory" ? (
+									<FolderIcon className="size-3.5" />
+								) : (
+									<FileIcon className="size-3.5" />
+								)}
+								<span className="min-w-0 flex-1 truncate">{entry.name}</span>
+								{entry.restorePending ? (
+									<span className="shrink-0 text-[11px] text-muted-foreground">需授权</span>
+								) : null}
+								{active ? (
+									<span className="shrink-0 text-[11px] text-muted-foreground">当前</span>
+								) : null}
+							</DropdownMenuItem>
+						);
+					})
+				)}
+				<DropdownMenuSeparator />
+				{capabilities.directory ? (
+					<DropdownMenuItem
+						className="text-xs"
+						onClick={() => {
+							void workspace.openFolder();
+						}}
+					>
+						<FolderIcon className="size-3.5" />
+						打开文件夹...
+					</DropdownMenuItem>
+				) : null}
+				<DropdownMenuItem
+					className="text-xs"
+					onClick={() => {
+						void workspace.openFile();
+					}}
+				>
+					<FileIcon className="size-3.5" />
+					打开文件...
+				</DropdownMenuItem>
+				{activeWorkspace ? (
+					<DropdownMenuItem
+						className="text-xs"
+						onClick={() => {
+							void workspace.closeFolder();
+						}}
+					>
+						<XIcon className="size-3.5" />
+						关闭工作区
+					</DropdownMenuItem>
+				) : null}
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+}

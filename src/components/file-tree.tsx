@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-	ChevronDownIcon,
-	ChevronRightIcon,
-	FileIcon,
-	FolderIcon,
-	FolderOpenIcon,
-} from "lucide-react";
+import { FileIcon, FolderIcon, FolderOpenIcon } from "lucide-react";
 import {
 	ContextMenu,
 	ContextMenuContent,
@@ -25,7 +19,7 @@ type FileTreeProps = {
 	currentFile: OpenDocument | null;
 	workspace: Workspace;
 	workspaceId?: string;
-	showHeader?: boolean;
+	showRoot?: boolean;
 	onActivateDocument?: () => void;
 };
 
@@ -36,17 +30,34 @@ export function FileTree({
 	currentFile,
 	workspace,
 	workspaceId,
-	showHeader = true,
+	showRoot = false,
 	onActivateDocument,
 }: FileTreeProps) {
+	const [rootOpen, setRootOpen] = useState(true);
+
 	return (
-		<div className="flex min-h-0 flex-col">
-			{showHeader ? (
+		<div className="flex min-h-0 flex-col pb-1">
+			{showRoot ? (
 				<ContextMenu>
-					<ContextMenuTrigger className="flex h-9 shrink-0 items-center px-3 text-xs font-medium">
-						<span className="truncate" title={directoryName}>
-							{directoryName}
-						</span>
+					<ContextMenuTrigger
+						render={
+							<button
+								type="button"
+								title={directoryName}
+								className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs hover:bg-sidebar-accent"
+								style={{ paddingLeft: 8 }}
+								onClick={() => {
+									setRootOpen((value) => !value);
+								}}
+							/>
+						}
+					>
+						{rootOpen ? (
+							<FolderOpenIcon className="size-3.5 shrink-0 text-muted-foreground" />
+						) : (
+							<FolderIcon className="size-3.5 shrink-0 text-muted-foreground" />
+						)}
+						<span className="truncate font-medium">{directoryName}</span>
 					</ContextMenuTrigger>
 					<ContextMenuContent>
 						<ContextMenuItem
@@ -78,26 +89,26 @@ export function FileTree({
 					</ContextMenuContent>
 				</ContextMenu>
 			) : null}
-			{tree.length === 0 ? (
-				<p className="px-2 py-2 text-xs text-muted-foreground">
-					这个文件夹还是空的，右键可以新建文件。
-				</p>
-			) : (
-				<div className="pb-1">
-					{tree.map((node) => (
+			{!showRoot || rootOpen ? (
+				tree.length === 0 ? (
+					<p className="px-2 py-2 text-xs text-muted-foreground">
+						这个文件夹还是空的，右键可以新建文件。
+					</p>
+				) : (
+					tree.map((node) => (
 						<TreeItem
 							key={node.path}
 							node={node}
-							depth={0}
+							depth={showRoot ? 1 : 0}
 							currentPath={currentFile?.path ?? null}
 							currentWorkspaceId={currentFile?.workspaceId ?? null}
 							workspace={workspace}
 							workspaceId={workspaceId}
 							onActivateDocument={onActivateDocument}
 						/>
-					))}
-				</div>
-			)}
+					))
+				)
+			) : null}
 		</div>
 	);
 }
@@ -135,7 +146,7 @@ function TreeItem({
 						<button
 							type="button"
 							className={cn(
-								"flex w-full items-center gap-1 rounded-md px-2 py-1 text-left text-xs hover:bg-sidebar-accent",
+								"flex w-full items-center gap-1.5 rounded-md py-1 text-left text-xs hover:bg-sidebar-accent",
 								isCurrent && "bg-sidebar-accent font-medium",
 								!isDirectory && !canOpen && "text-muted-foreground",
 							)}
@@ -154,15 +165,6 @@ function TreeItem({
 						/>
 					}
 				>
-					{isDirectory ? (
-						open ? (
-							<ChevronDownIcon className="size-3 shrink-0" />
-						) : (
-							<ChevronRightIcon className="size-3 shrink-0" />
-						)
-					) : (
-						<span className="size-3 shrink-0" />
-					)}
 					{isDirectory ? (
 						open ? (
 							<FolderOpenIcon className="size-3.5 shrink-0 text-muted-foreground" />

@@ -1,17 +1,13 @@
 import type { ReactNode } from "react";
 import { BookOpenIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
 import { SettingsPanel } from "@/components/sidebar/settings-panel";
-import { WorkspacePanel, WorkspaceSectionActions } from "@/components/sidebar/workspace-panel";
+import { WorkspacePanel } from "@/components/sidebar/workspace-panel";
+import { WorkspaceSwitcher } from "@/components/sidebar/workspace-switcher";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ArticleStyleState } from "@/hooks/use-article-style";
-import {
-	GUIDE_LABEL,
-	SIDEBAR_PAGE_LABELS,
-	WORKSPACE_LABEL,
-	type useSidebarNav,
-} from "@/hooks/use-sidebar-nav";
+import { GUIDE_LABEL, SIDEBAR_PAGE_LABELS, type useSidebarNav } from "@/hooks/use-sidebar-nav";
 import type { Workspace } from "@/hooks/use-workspace";
 import type { EditorDocument } from "@/lib/editor-document";
 import { isGuideOpen } from "@/lib/editor-document";
@@ -92,7 +88,7 @@ export function AppSidebar({
 		<aside className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
 			<div className="flex h-9 shrink-0 items-center gap-1 border-b border-sidebar-border px-2">
 				{page === "main" ? (
-					<span className="min-w-0 flex-1 truncate px-1 text-xs font-medium">mdx-editor</span>
+					<WorkspaceSwitcher workspace={workspace} />
 				) : (
 					<button
 						type="button"
@@ -121,15 +117,9 @@ export function AppSidebar({
 				</div>
 			) : (
 				<ScrollArea className="min-h-0 flex-1">
-					<section className="pt-1">
-						<div className="flex h-7 items-center gap-0.5 px-2">
-							<span className="min-w-0 flex-1 truncate px-1 text-[11px] font-medium text-muted-foreground">
-								{WORKSPACE_LABEL}
-							</span>
-							<WorkspaceSectionActions workspace={workspace} />
-						</div>
+					<div className="pt-1">
 						<WorkspacePanel workspace={workspace} onActivateDocument={onActivateDocument} />
-					</section>
+					</div>
 				</ScrollArea>
 			)}
 			<div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border px-2 py-1.5">
