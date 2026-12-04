@@ -17,8 +17,12 @@ import { useSidebarNav } from "@/hooks/use-sidebar-nav";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { compileMarkdown } from "@/lib/compile-markdown";
 import type { EditorDocument } from "@/lib/editor-document";
-import { getArticleTheme } from "@/lib/article-themes";
-import { getEditorDocumentHint, getEditorDocumentLabel } from "@/lib/editor-document";
+import {
+	getEditorDocumentContent,
+	getEditorDocumentHint,
+	getEditorDocumentLabel,
+	getPreviewSource,
+} from "@/lib/editor-document";
 import { revokeObjectUrls, rewriteLocalMedia } from "@/lib/rewrite-local-media";
 
 type PreviewState =
@@ -57,15 +61,18 @@ function App() {
 		editorRef.current?.insertSnippet(snippet);
 	}, [editorDocument]);
 
+	const previewSource = getPreviewSource(editorDocument, source);
+	const fromWorkspace = editorDocument.kind !== "component";
+
 	useEffect(() => {
 		const controller = new AbortController();
 		const timer = window.setTimeout(() => {
-			void compileMarkdown(source)
+			void compileMarkdown(previewSource)
 				.then(async (result) => {
 					const rewritten = await rewriteLocalMedia(
 						result.html,
-						directoryHandle,
-						currentFile?.path ?? null,
+						fromWorkspace ? directoryHandle : null,
+						fromWorkspace ? (currentFile?.path ?? null) : null,
 					);
 					if (controller.signal.aborted) {
 						revokeObjectUrls(rewritten.objectUrls);
@@ -87,7 +94,7 @@ function App() {
 			controller.abort();
 			window.clearTimeout(timer);
 		};
-	}, [currentFile?.path, directoryHandle, source]);
+	}, [currentFile?.path, directoryHandle, fromWorkspace, previewSource]);
 
 	useEffect(() => {
 		return () => {
@@ -95,14 +102,7 @@ function App() {
 		};
 	}, []);
 
-	const editorValue =
-		editorDocument.kind === "article"
-			? source
-			: editorDocument.kind === "custom-css"
-				? articleStyle.customCss
-				: getArticleTheme(editorDocument.id).css.trim();
-	const editorLanguage = editorDocument.kind === "article" ? "markdown" : "css";
-	const editorReadOnly = editorDocument.kind === "theme";
+	const editorContent = getEditorDocumentContent(editorDocument, source, articleStyle.customCss);
 	const documentLabel = getEditorDocumentLabel(editorDocument);
 	const documentHint = getEditorDocumentHint(editorDocument);
 
@@ -120,6 +120,10 @@ function App() {
 						{sidebar.view === "welcome" ? <WelcomePanel /> : null}
 						{sidebar.view === "components" ? (
 							<ComponentsPanel
+								editorDocument={editorDocument}
+								onOpen={(id) => {
+									setEditorDocument({ kind: "component", id });
+								}}
 								onInsert={(snippet) => {
 									if (editorDocument.kind !== "article") {
 										pendingSnippetRef.current = snippet;
@@ -163,9 +167,9 @@ function App() {
 									<div className="min-h-0 flex-1">
 										<MarkdownEditor
 											ref={editorRef}
-											value={editorValue}
-											language={editorLanguage}
-											readOnly={editorReadOnly}
+											value={editorContent.value}
+											language={editorContent.language}
+											readOnly={editorContent.readOnly}
 											onChange={(value) => {
 												if (editorDocument.kind === "article") {
 													setSource(value);

@@ -10,7 +10,11 @@ import {
 import type { ArticleStyleState } from "@/hooks/use-article-style";
 import type { Workspace } from "@/hooks/use-workspace";
 import type { EditorDocument } from "@/lib/editor-document";
-import { getEditorDocumentLabel } from "@/lib/editor-document";
+import {
+	getEditorDocumentLabel,
+	getEditorDocumentStatus,
+	isViewingArticle,
+} from "@/lib/editor-document";
 import { cn } from "@/lib/utils";
 
 type PreviewStatus = "loading" | "ready" | "error";
@@ -45,8 +49,9 @@ export function StatusBar({
 		previewStatus === "loading" ? "编译中" : previewStatus === "error" ? "预览出错" : "预览已更新";
 	const themeName =
 		articleStyle.themes.find((theme) => theme.id === articleStyle.themeId)?.name ?? "默认";
-	const cssLabel = getEditorDocumentLabel(editorDocument);
-	const viewingCss = editorDocument.kind !== "article";
+	const overlayLabel = getEditorDocumentLabel(editorDocument);
+	const overlayStatus = getEditorDocumentStatus(editorDocument);
+	const viewingArticle = isViewingArticle(editorDocument);
 
 	return (
 		<footer className="flex h-7 shrink-0 items-center gap-2 border-t border-border bg-background px-2 text-[11px] text-muted-foreground">
@@ -54,12 +59,12 @@ export function StatusBar({
 				type="button"
 				className={cn(
 					"min-w-0 truncate rounded-sm px-1.5 py-0.5 text-left hover:bg-muted hover:text-foreground",
-					!viewingCss && dirty && "text-amber-600 dark:text-amber-400",
-					viewingCss && "text-muted-foreground",
+					viewingArticle && dirty && "text-amber-600 dark:text-amber-400",
+					!viewingArticle && "text-muted-foreground",
 				)}
-				title={viewingCss ? "返回文章" : dirty ? "保存当前文件" : fileLabel}
+				title={!viewingArticle ? "返回文章" : dirty ? "保存当前文件" : fileLabel}
 				onClick={() => {
-					if (viewingCss) {
+					if (!viewingArticle) {
 						onShowArticle();
 						return;
 					}
@@ -68,20 +73,18 @@ export function StatusBar({
 					}
 				}}
 			>
-				<span className={cn("font-medium", !viewingCss && "text-foreground")}>{fileLabel}</span>
+				<span className={cn("font-medium", viewingArticle && "text-foreground")}>{fileLabel}</span>
 				<span className="mx-1 text-border">·</span>
 				<span>{saveLabel}</span>
 			</button>
-			{cssLabel ? (
+			{overlayLabel ? (
 				<span
 					className="min-w-0 truncate rounded-sm px-1.5 py-0.5 text-foreground"
-					title={cssLabel}
+					title={overlayLabel}
 				>
-					<span className="font-medium">{cssLabel}</span>
+					<span className="font-medium">{overlayLabel}</span>
 					<span className="mx-1 text-border">·</span>
-					<span className="text-muted-foreground">
-						{editorDocument.kind === "theme" ? "只读" : "已保存到浏览器"}
-					</span>
+					<span className="text-muted-foreground">{overlayStatus}</span>
 				</span>
 			) : null}
 			<div className="ml-auto flex min-w-0 items-center gap-1">

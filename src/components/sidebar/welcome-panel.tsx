@@ -28,7 +28,7 @@ export function WelcomePanel() {
 					<h3 className="font-medium">主题和组件</h3>
 					<p className="text-muted-foreground">
 						「主题」里可以打开各套排版的 CSS。内置主题只能查看，不能修改；自定义 CSS
-						可以在编辑器里改，会同时用于预览和复制到公众号。用哪套排版，在右下角状态栏切换。「组件」里可以把提示块、二维码、代码对比等插入到光标处。
+						可以在编辑器里改，会同时用于预览和复制到公众号。用哪套排版，在右下角状态栏切换。「组件」里可以打开内置组件的示例并预览，示例只读；要点「插入」才会写进当前文章。
 					</p>
 				</section>
 				<section className="space-y-1.5">
