@@ -3,3 +3,8 @@ catalog:
   vite-plus: 1.9.0
 overrides:
   vite@*: "catalog:"
+
+supportedArchitectures:
+  cpu:
+    - current
+    - wasm32
