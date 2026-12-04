@@ -303,3 +303,17 @@ export async function renameHandle(
 	await parent.removeEntry(handle.name);
 	return next;
 }
+
+export async function isSameHandle(
+	left: FileSystemHandle | null | undefined,
+	right: FileSystemHandle | null | undefined,
+): Promise<boolean> {
+	if (!left || !right) {
+		return false;
+	}
+	try {
+		return await left.isSameEntry(right);
+	} catch {
+		return false;
+	}
+}

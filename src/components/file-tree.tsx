@@ -13,7 +13,6 @@ import {
 	ContextMenuSeparator,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { isMarkdownFileName } from "@/lib/file-system";
 import type { TreeNode } from "@/lib/workspace-tree";
@@ -25,6 +24,7 @@ type FileTreeProps = {
 	directoryName: string;
 	currentFile: OpenDocument | null;
 	workspace: Workspace;
+	workspaceId?: string;
 	showHeader?: boolean;
 	onActivateDocument?: () => void;
 };
@@ -35,11 +35,12 @@ export function FileTree({
 	directoryName,
 	currentFile,
 	workspace,
+	workspaceId,
 	showHeader = true,
 	onActivateDocument,
 }: FileTreeProps) {
 	return (
-		<div className="flex h-full min-h-0 flex-col">
+		<div className="flex min-h-0 flex-col">
 			{showHeader ? (
 				<ContextMenu>
 					<ContextMenuTrigger className="flex h-9 shrink-0 items-center px-3 text-xs font-medium">
@@ -50,14 +51,14 @@ export function FileTree({
 					<ContextMenuContent>
 						<ContextMenuItem
 							onClick={() => {
-								void workspace.createFile(directoryHandle, "");
+								void workspace.createFile(directoryHandle, "", workspaceId);
 							}}
 						>
 							新建文件
 						</ContextMenuItem>
 						<ContextMenuItem
 							onClick={() => {
-								void workspace.createFolder(directoryHandle, "");
+								void workspace.createFolder(directoryHandle, "", workspaceId);
 							}}
 						>
 							新建文件夹
@@ -65,34 +66,38 @@ export function FileTree({
 						<ContextMenuSeparator />
 						<ContextMenuItem
 							onClick={() => {
+								if (workspaceId) {
+									void workspace.removeWorkspace(workspaceId);
+									return;
+								}
 								void workspace.closeFolder();
 							}}
 						>
-							关闭文件夹
+							关闭工作区
 						</ContextMenuItem>
 					</ContextMenuContent>
 				</ContextMenu>
 			) : null}
-			<ScrollArea className="min-h-0 flex-1">
-				<div className="px-1 pb-3">
-					{tree.length === 0 ? (
-						<p className="px-2 py-3 text-xs text-muted-foreground">
-							这个文件夹还是空的，右键可以新建文件。
-						</p>
-					) : (
-						tree.map((node) => (
-							<TreeItem
-								key={node.path}
-								node={node}
-								depth={0}
-								currentPath={currentFile?.path ?? null}
-								workspace={workspace}
-								onActivateDocument={onActivateDocument}
-							/>
-						))
-					)}
+			{tree.length === 0 ? (
+				<p className="px-2 py-2 text-xs text-muted-foreground">
+					这个文件夹还是空的，右键可以新建文件。
+				</p>
+			) : (
+				<div className="pb-1">
+					{tree.map((node) => (
+						<TreeItem
+							key={node.path}
+							node={node}
+							depth={0}
+							currentPath={currentFile?.path ?? null}
+							currentWorkspaceId={currentFile?.workspaceId ?? null}
+							workspace={workspace}
+							workspaceId={workspaceId}
+							onActivateDocument={onActivateDocument}
+						/>
+					))}
 				</div>
-			</ScrollArea>
+			)}
 		</div>
 	);
 }
@@ -101,13 +106,24 @@ type TreeItemProps = {
 	node: TreeNode;
 	depth: number;
 	currentPath: string | null;
+	currentWorkspaceId: string | null;
 	workspace: Workspace;
+	workspaceId?: string;
 	onActivateDocument?: () => void;
 };
 
-function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: TreeItemProps) {
+function TreeItem({
+	node,
+	depth,
+	currentPath,
+	currentWorkspaceId,
+	workspace,
+	workspaceId,
+	onActivateDocument,
+}: TreeItemProps) {
 	const [open, setOpen] = useState(depth < 2);
-	const isCurrent = currentPath === node.path;
+	const isCurrent =
+		currentPath === node.path && (workspaceId == null || currentWorkspaceId === workspaceId);
 	const isDirectory = node.kind === "directory";
 	const canOpen = !isDirectory && isMarkdownFileName(node.name);
 
@@ -119,8 +135,8 @@ function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: T
 						<button
 							type="button"
 							className={cn(
-								"flex w-full items-center gap-1 rounded-md px-2 py-1 text-left text-xs hover:bg-muted",
-								isCurrent && "bg-muted font-medium",
+								"flex w-full items-center gap-1 rounded-md px-2 py-1 text-left text-xs hover:bg-sidebar-accent",
+								isCurrent && "bg-sidebar-accent font-medium",
 								!isDirectory && !canOpen && "text-muted-foreground",
 							)}
 							style={{ paddingLeft: 8 + depth * 12 }}
@@ -129,11 +145,11 @@ function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: T
 									setOpen((value) => !value);
 									return;
 								}
-								if (currentPath === node.path) {
+								if (isCurrent) {
 									onActivateDocument?.();
 									return;
 								}
-								void workspace.openTreeFile(node);
+								void workspace.openTreeFile(node, workspaceId);
 							}}
 						/>
 					}
@@ -163,14 +179,22 @@ function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: T
 						<>
 							<ContextMenuItem
 								onClick={() => {
-									void workspace.createFile(node.handle as FileSystemDirectoryHandle, node.path);
+									void workspace.createFile(
+										node.handle as FileSystemDirectoryHandle,
+										node.path,
+										workspaceId,
+									);
 								}}
 							>
 								新建文件
 							</ContextMenuItem>
 							<ContextMenuItem
 								onClick={() => {
-									void workspace.createFolder(node.handle as FileSystemDirectoryHandle, node.path);
+									void workspace.createFolder(
+										node.handle as FileSystemDirectoryHandle,
+										node.path,
+										workspaceId,
+									);
 								}}
 							>
 								新建文件夹
@@ -180,7 +204,7 @@ function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: T
 					) : null}
 					<ContextMenuItem
 						onClick={() => {
-							void workspace.renameNode(node);
+							void workspace.renameNode(node, workspaceId);
 						}}
 					>
 						重命名
@@ -188,7 +212,7 @@ function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: T
 					<ContextMenuItem
 						variant="destructive"
 						onClick={() => {
-							void workspace.deleteNode(node);
+							void workspace.deleteNode(node, workspaceId);
 						}}
 					>
 						删除
@@ -202,7 +226,9 @@ function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: T
 							node={child}
 							depth={depth + 1}
 							currentPath={currentPath}
+							currentWorkspaceId={currentWorkspaceId}
 							workspace={workspace}
+							workspaceId={workspaceId}
 							onActivateDocument={onActivateDocument}
 						/>
 					))

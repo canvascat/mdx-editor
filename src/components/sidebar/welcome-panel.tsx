@@ -14,7 +14,7 @@ export function WelcomePanel() {
 				<section className="space-y-1.5">
 					<h3 className="font-medium">工作区</h3>
 					<p className="text-muted-foreground">
-						在侧边栏打开「工作区」，可以添加本地文件夹或文件。目录树支持新建、重命名和删除；编辑后约
+						侧边栏里可以添加多个工作区，每个工作区是一个本地文件夹或文件。点开文件夹会展开目录树，支持新建、重命名和删除；编辑后约
 						0.8 秒会自动保存，也可以用 <kbd className="rounded bg-muted px-1">Ctrl</kbd>/
 						<kbd className="rounded bg-muted px-1">Cmd</kbd> +{" "}
 						<kbd className="rounded bg-muted px-1">S</kbd> 立即保存。
@@ -27,8 +27,8 @@ export function WelcomePanel() {
 				<section className="space-y-1.5">
 					<h3 className="font-medium">主题和组件</h3>
 					<p className="text-muted-foreground">
-						「主题」里可以打开各套排版的 CSS。内置主题只能查看，不能修改；自定义 CSS
-						可以在编辑器里改，会同时用于预览和复制到公众号。用哪套排版，在右下角状态栏切换。「组件」里可以打开内置组件的示例并预览，示例只读；要点「插入」才会写进当前文章。
+						点侧边栏的「主题」或「组件」，会在下方展开名称列表。把鼠标移到名称上可以看到说明；点名称会在编辑器里预览对应内容。内置主题和组件示例只读；自定义
+						CSS 可以改。把组件写法写进正文，再点名称右侧的插入。用哪套排版，在右下角状态栏切换。
 					</p>
 				</section>
 				<section className="space-y-1.5">

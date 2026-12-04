@@ -3,6 +3,26 @@ const DB_VERSION = 1;
 const STORE_NAME = "kv";
 const DIRECTORY_KEY = "workspaceDirectory";
 const LAST_FILE_KEY = "lastFilePath";
+const WORKSPACES_KEY = "workspaces";
+
+export type StoredWorkspaceKind = "directory" | "file";
+
+export type StoredWorkspaceEntry = {
+	id: string;
+	kind: StoredWorkspaceKind;
+	name: string;
+	handle: FileSystemHandle;
+};
+
+export type StoredLastFile = {
+	workspaceId: string;
+	path: string;
+};
+
+export type StoredWorkspaces = {
+	entries: StoredWorkspaceEntry[];
+	lastFile: StoredLastFile | null;
+};
 
 function openDatabase(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
@@ -71,4 +91,45 @@ export async function saveLastFilePath(path: string | null): Promise<void> {
 export async function loadLastFilePath(): Promise<string | null> {
 	const path = await withStore<string | undefined>("readonly", (store) => store.get(LAST_FILE_KEY));
 	return path ?? null;
+}
+
+export async function saveWorkspaces(data: StoredWorkspaces): Promise<void> {
+	await withStore("readwrite", (store) => store.put(data, WORKSPACES_KEY));
+	const directory = data.entries.find((entry) => entry.kind === "directory");
+	if (directory && directory.handle.kind === "directory") {
+		await saveDirectoryHandle(directory.handle as FileSystemDirectoryHandle);
+	} else {
+		await clearDirectoryHandle();
+	}
+	await saveLastFilePath(data.lastFile?.path ?? null);
+}
+
+export async function loadWorkspaces(): Promise<StoredWorkspaces | null> {
+	const stored = await withStore<StoredWorkspaces | undefined>("readonly", (store) =>
+		store.get(WORKSPACES_KEY),
+	);
+	if (stored?.entries?.length) {
+		return {
+			entries: stored.entries.filter((entry) => entry.id && entry.handle),
+			lastFile: stored.lastFile ?? null,
+		};
+	}
+
+	const directory = await loadDirectoryHandle();
+	if (!directory) {
+		return null;
+	}
+	const id = crypto.randomUUID();
+	const lastPath = await loadLastFilePath();
+	return {
+		entries: [
+			{
+				id,
+				kind: "directory",
+				name: directory.name,
+				handle: directory,
+			},
+		],
+		lastFile: lastPath ? { workspaceId: id, path: lastPath } : null,
+	};
 }

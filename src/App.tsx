@@ -1,14 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityBar } from "@/components/activity-bar";
+import { AppSidebar } from "@/components/app-sidebar";
 import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/markdown-editor";
 import { MarkdownPreview } from "@/components/markdown-preview";
 import { PwaToasts } from "@/components/pwa-toasts";
-import { ComponentsPanel } from "@/components/sidebar/components-panel";
-import { SettingsPanel } from "@/components/sidebar/settings-panel";
-import { SidebarFrame } from "@/components/sidebar/sidebar-frame";
-import { ThemesPanel } from "@/components/sidebar/themes-panel";
-import { WelcomePanel } from "@/components/sidebar/welcome-panel";
-import { WorkspacePanel } from "@/components/sidebar/workspace-panel";
 import { StatusBar } from "@/components/status-bar";
 import { WorkspaceDialogs } from "@/components/workspace-dialogs";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
@@ -114,44 +108,30 @@ function App() {
 				nameRequest={workspace.nameRequest}
 			/>
 			<div className="flex min-h-0 flex-1">
-				<ActivityBar view={sidebar.view} open={sidebar.open} onSelect={sidebar.select} />
-				{sidebar.open ? (
-					<SidebarFrame view={sidebar.view}>
-						{sidebar.view === "welcome" ? <WelcomePanel /> : null}
-						{sidebar.view === "components" ? (
-							<ComponentsPanel
-								editorDocument={editorDocument}
-								onOpen={(id) => {
-									setEditorDocument({ kind: "component", id });
-								}}
-								onInsert={(snippet) => {
-									if (editorDocument.kind !== "article") {
-										pendingSnippetRef.current = snippet;
-										setEditorDocument({ kind: "article" });
-										return;
-									}
-									editorRef.current?.insertSnippet(snippet);
-								}}
-							/>
-						) : null}
-						{sidebar.view === "themes" ? (
-							<ThemesPanel
-								style={articleStyle}
-								editorDocument={editorDocument}
-								onOpenTheme={(id) => {
-									setEditorDocument({ kind: "theme", id });
-								}}
-								onOpenCustomCss={() => {
-									setEditorDocument({ kind: "custom-css" });
-								}}
-							/>
-						) : null}
-						{sidebar.view === "workspace" ? (
-							<WorkspacePanel workspace={workspace} onActivateDocument={showArticle} />
-						) : null}
-						{sidebar.view === "settings" ? <SettingsPanel /> : null}
-					</SidebarFrame>
-				) : null}
+				<AppSidebar
+					sidebar={sidebar}
+					workspace={workspace}
+					articleStyle={articleStyle}
+					editorDocument={editorDocument}
+					onOpenTheme={(id) => {
+						setEditorDocument({ kind: "theme", id });
+					}}
+					onOpenCustomCss={() => {
+						setEditorDocument({ kind: "custom-css" });
+					}}
+					onOpenComponent={(id) => {
+						setEditorDocument({ kind: "component", id });
+					}}
+					onInsertComponent={(snippet) => {
+						if (editorDocument.kind !== "article") {
+							pendingSnippetRef.current = snippet;
+							setEditorDocument({ kind: "article" });
+							return;
+						}
+						editorRef.current?.insertSnippet(snippet);
+					}}
+					onActivateDocument={showArticle}
+				/>
 				<div className="flex min-h-0 min-w-0 flex-1 flex-col">
 					<div className="min-h-0 flex-1">
 						<ResizablePanelGroup orientation="horizontal" className="h-full">
