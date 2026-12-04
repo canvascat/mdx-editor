@@ -46,11 +46,22 @@ const { html } = markdownToHtml("# Hello");
 
 [^1]: Sätteri 默认开启 GFM 和 frontmatter。
 
+## 提示块和图片说明
+
+> [!tip] 可复制到公众号
+> 这段提示、下面的二维码卡片和代码窗口装饰，都会随「复制到公众号」一起带走。
+
+> [!warning]
+> 自定义 CSS 和文章主题保存在浏览器本地，换设备后需要重新选择。
+
+图片可以用 `![说明|宽度x高度](url)` 的写法；本地图片仍从工作区解析。
+
 ## 内置组件
 
-二维码（也可用 `<QRCode value="https://satteri.bruits.org/" />`）：
+二维码卡片（也可用 `<QRCodeBlock url="https://satteri.bruits.org/" text="Sätteri" />`）：
 
 ```qr
+title=Sätteri
 https://satteri.bruits.org/
 ```
 

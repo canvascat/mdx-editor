@@ -33,7 +33,7 @@ export function ArticleStyleDialog({ style }: ArticleStyleDialogProps) {
 						会同时用于预览和复制到公众号。选择器会自动限制在正文里。
 					</DialogDescription>
 				</DialogHeader>
-				<div className="grid grid-cols-3 gap-2">
+				<div className="grid max-h-56 grid-cols-3 gap-2 overflow-auto pr-1">
 					{themes.map((theme) => {
 						const selected = theme.id === themeId;
 						return (
@@ -62,17 +62,17 @@ export function ArticleStyleDialog({ style }: ArticleStyleDialogProps) {
 						value={customCss}
 						spellCheck={false}
 						placeholder={"h1 { color: #1a1a1a; }"}
-						className="min-h-36 font-mono text-xs"
+						className="min-h-28 font-mono text-xs"
 						onChange={(event) => {
 							setCustomCss(event.target.value);
 						}}
 					/>
 				</div>
 				<p className="text-xs text-muted-foreground">
-					插入二维码可用 <code className="text-[11px]">```qr</code> 或{" "}
-					<code className="text-[11px]">{`<QRCode value="https://example.com" />`}</code>
-					；代码对比可用 <code className="text-[11px]">```diff</code> 或{" "}
-					<code className="text-[11px]">{`<CodeDiff>`}</code>。
+					二维码可用 <code className="text-[11px]">```qr</code> 或{" "}
+					<code className="text-[11px]">{`<QRCodeBlock url="https://example.com" text="标题" />`}</code>
+					。提示块用 <code className="text-[11px]">[!tip]</code>，图片说明写成{" "}
+					<code className="text-[11px]">![说明|320x200](url)</code>。
 				</p>
 			</DialogContent>
 		</Dialog>

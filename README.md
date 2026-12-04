@@ -32,20 +32,30 @@ Firefox、Safari 和大多数手机浏览器还不支持打开整个文件夹。
 
 ## 文章样式和内置组件
 
-右上角「文章样式」可以选择内置主题，也可以写自定义 CSS（选择器会自动限制在正文里）。这些样式会同时作用在预览和「复制到公众号」。
+右上角「文章样式」可以选择原创排版主题（默认、衬线、极简、笔记蓝、朱红、清青、暮紫、墨黑、松绿），也可以写自定义 CSS。选择器会自动限制在正文里，并同时用于预览和「复制到公众号」。这些样式是重新实现的，不是从其他项目搬来的。
 
-内置组件不执行文章里的 JavaScript，用 Markdown 代码块或简单标签即可：
+内置组件不执行文章里的 JavaScript：
 
 ```qr
-https://example.com
+title=Sätteri
+https://satteri.bruits.org/
 ```
+
+或 `<QRCodeBlock url="https://satteri.bruits.org/" text="Sätteri" />`。普通 ` ```qr ` 只生成一张二维码；带标题时会排成卡片。
 
 ```diff
 - old
 + new
 ```
 
-也可以写 `<QRCode value="https://example.com" />`，或用 `<CodeDiff>` 包住一段 diff。二维码会生成 PNG，复制到公众号时可以一起带走。
+提示块：
+
+```md
+> [!tip] 标题可选
+> 这是提示内容。
+```
+
+也支持 `note`、`warning`、`error`、`success`、`question` 等。图片可用 `![说明|320x200](./pic.png)` 同时设置说明和宽高。代码块会加上窗口装饰，复制到公众号时也会带上。
 
 ## 复制到公众号
 
