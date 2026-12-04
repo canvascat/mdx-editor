@@ -24,6 +24,12 @@ pnpm preview
 
 PWA 和服务 Worker 请用 `pnpm build && pnpm preview` 验证；开发服务器默认不注册 Service Worker。
 
+## 在线预览
+
+推送到 `main` 后会自动部署到 GitHub Pages：<https://canvascat.github.io/mdx-editor/>
+
+GitHub Pages 不能设置自定义响应头。部署后的页面会通过 `coi-serviceworker` 补上 `Cross-Origin-Opener-Policy` 和 `Cross-Origin-Embedder-Policy`，以便 Sätteri 使用 `SharedArrayBuffer`。首次打开可能会自动刷新一次。
+
 ## 本地文件
 
 在桌面版 Chrome 或 Edge 中，可以点侧边栏左上角切换、打开或关闭本地工作区。每个工作区是一个文件夹或一个文件，可以同时保留多个，下方只显示当前工作区的文件树。文件夹下的目录树支持新建、重命名和删除，编辑后约 0.8 秒会自动写回文件，也可以用 `Ctrl/Cmd + S` 立即保存。工作区句柄会记在 IndexedDB 里，刷新后如果还需要授权，在切换列表里点对应项即可恢复。预览里的相对路径图片会从当前文件夹工作区解析。
@@ -82,6 +88,6 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-`pnpm dev` 和 `pnpm preview` 已经配好。部署到静态托管时，也要在对应平台加上同样的响应头。
+`pnpm dev` 和 `pnpm preview` 已经配好。GitHub Pages 会用 `coi-serviceworker` 补上这两个头；部署到其他能设置响应头的平台时，也可以直接配置它们。
 
 当前预览会求值 MDX：`<QRCode />`、`<QRCodeBlock />`、`<CodeDiff />` 是注册好的内置组件，花括号里的表达式会作为 JavaScript 运行。暂不支持 `import` 自定义文件或 npm 包；遇到未注册的组件时，预览会报错。

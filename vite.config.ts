@@ -3,19 +3,24 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
+const base = process.env.DEPLOY_BASE ?? "/";
+
 const isolationHeaders = {
 	"Cross-Origin-Opener-Policy": "same-origin",
 	"Cross-Origin-Embedder-Policy": "require-corp",
 };
 
 export default defineConfig({
+	base,
 	staged: {
 		"*": "vp check --fix",
 	},
 	fmt: {
 		useTabs: true,
+		ignorePatterns: ["public/coi-serviceworker.js"],
 	},
 	lint: {
+		ignorePatterns: ["public/coi-serviceworker.js"],
 		plugins: ["react", "typescript", "oxc"],
 		rules: {
 			"react/rules-of-hooks": "error",
@@ -67,8 +72,8 @@ export default defineConfig({
 				theme_color: "#0a0a0a",
 				background_color: "#ffffff",
 				display: "standalone",
-				start_url: "/",
-				scope: "/",
+				start_url: base,
+				scope: base,
 				lang: "zh-CN",
 				icons: [
 					{
@@ -92,7 +97,7 @@ export default defineConfig({
 			},
 			workbox: {
 				globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2,wasm}"],
-				navigateFallback: "index.html",
+				navigateFallback: `${base}index.html`,
 				// Sätteri's WASM is ~3.2 MB, above Workbox's 2 MiB default.
 				maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
 			},
