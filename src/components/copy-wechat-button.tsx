@@ -7,10 +7,11 @@ import { buildWeChatArticle } from "@/lib/wechat-article";
 
 type CopyWeChatButtonProps = {
 	html: string;
+	extraCss?: string;
 	disabled?: boolean;
 };
 
-export function CopyWeChatButton({ html, disabled = false }: CopyWeChatButtonProps) {
+export function CopyWeChatButton({ html, extraCss, disabled = false }: CopyWeChatButtonProps) {
 	const [pending, setPending] = useState(false);
 	const [copied, setCopied] = useState(false);
 
@@ -20,7 +21,7 @@ export function CopyWeChatButton({ html, disabled = false }: CopyWeChatButtonPro
 		}
 		setPending(true);
 		try {
-			const article = await buildWeChatArticle(html);
+			const article = await buildWeChatArticle(html, { extraCss });
 			await copyHtmlAndText(article.html, article.plain);
 			setCopied(true);
 			window.setTimeout(() => {

@@ -9,6 +9,7 @@
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/)（有更新时先提示再刷新）
 - [File System Access API](https://developer.mozilla.org/zh-CN/docs/Web/API/File_System_Access_API)（打开本地文件夹、目录树、自动保存；下次进入会尽量恢复上次的文件夹）
 - 公众号排版：一键复制（行内样式）、目录、微信脚注，以及把非公众号外链转成 `span`
+- 自定义文章主题和 CSS，以及内置二维码、代码 diff 组件
 
 ## 开发
 
@@ -28,6 +29,23 @@ PWA 和服务 Worker 请用 `pnpm build && pnpm preview` 验证；开发服务�
 在桌面版 Chrome 或 Edge 中，可以用「打开文件夹」授权一个本地目录。目录树支持新建、重命名和删除，编辑后约 0.8 秒会自动写回文件，也可以用 `Ctrl/Cmd + S` 立即保存。目录句柄会记在 IndexedDB 里，刷新后如果还需要授权，点「恢复上次文件夹」即可。预览里的相对路径图片会从同一个工作区解析。
 
 Firefox、Safari 和大多数手机浏览器还不支持打开整个文件夹。这时会提示已降级为「打开单个文件 + 下载保存」。
+
+## 文章样式和内置组件
+
+右上角「文章样式」可以选择内置主题，也可以写自定义 CSS（选择器会自动限制在正文里）。这些样式会同时作用在预览和「复制到公众号」。
+
+内置组件不执行文章里的 JavaScript，用 Markdown 代码块或简单标签即可：
+
+```qr
+https://example.com
+```
+
+```diff
+- old
++ new
+```
+
+也可以写 `<QRCode value="https://example.com" />`，或用 `<CodeDiff>` 包住一段 diff。二维码会生成 PNG，复制到公众号时可以一起带走。
 
 ## 复制到公众号
 

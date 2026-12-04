@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ArticleStyleDialog } from "@/components/article-style-dialog";
 import { CopyWeChatButton } from "@/components/copy-wechat-button";
 import { FileTree } from "@/components/file-tree";
 import { MarkdownEditor } from "@/components/markdown-editor";
@@ -11,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Separator } from "@/components/ui/separator";
+import { useArticleStyle } from "@/hooks/use-article-style";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { compileMarkdown } from "@/lib/compile-markdown";
 import { revokeObjectUrls, rewriteLocalMedia } from "@/lib/rewrite-local-media";
@@ -22,6 +24,7 @@ type PreviewState =
 
 function App() {
 	const workspace = useWorkspace();
+	const articleStyle = useArticleStyle();
 	const { source, setSource, directoryHandle, directoryName, tree, currentFile, capabilities } =
 		workspace;
 	const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
@@ -89,8 +92,10 @@ function App() {
 					<WorkspaceToolbar workspace={workspace} />
 				</div>
 				<div className="flex shrink-0 items-center gap-2">
+					<ArticleStyleDialog style={articleStyle} />
 					<CopyWeChatButton
 						html={preview.status === "ready" ? preview.html : ""}
+						extraCss={articleStyle.wechatCss}
 						disabled={preview.status !== "ready"}
 					/>
 					<ThemeToggle />
@@ -131,6 +136,7 @@ function App() {
 					<ResizablePanel defaultSize={directoryHandle ? "40" : "50"} minSize="20">
 						<MarkdownPreview
 							html={preview.status === "ready" ? preview.html : ""}
+							css={articleStyle.previewCss}
 							error={preview.status === "error" ? preview.message : null}
 						/>
 					</ResizablePanel>

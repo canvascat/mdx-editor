@@ -3,10 +3,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 
 type MarkdownPreviewProps = {
 	html: string;
+	css?: string;
 	error: string | null;
 };
 
-export function MarkdownPreview({ html, error }: MarkdownPreviewProps) {
+export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 	if (error) {
 		return (
 			<div className="p-4">
@@ -20,6 +21,7 @@ export function MarkdownPreview({ html, error }: MarkdownPreviewProps) {
 
 	return (
 		<ScrollArea className="h-full">
+			{css ? <style>{css}</style> : null}
 			<div className="markdown-preview px-6 py-5" dangerouslySetInnerHTML={{ __html: html }} />
 		</ScrollArea>
 	);

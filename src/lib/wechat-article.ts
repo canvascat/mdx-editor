@@ -5,6 +5,7 @@ const MAX_DATA_URL_BYTES = 800 * 1024;
 export type WeChatArticleOptions = {
 	includeToc?: boolean;
 	convertExternalLinks?: boolean;
+	extraCss?: string;
 };
 
 export type WeChatArticle = {
@@ -19,6 +20,7 @@ export async function buildWeChatArticle(
 ): Promise<WeChatArticle> {
 	const includeToc = options.includeToc ?? true;
 	const convertExternalLinks = options.convertExternalLinks ?? true;
+	const extraCss = options.extraCss?.trim() ?? "";
 
 	const document = new DOMParser().parseFromString(
 		`<div class="wechat-article">${sourceHtml}</div>`,
@@ -40,6 +42,9 @@ export async function buildWeChatArticle(
 	preservePreformattedSpaces(article);
 	wrapTables(article);
 	inlineCss(article, WECHAT_ARTICLE_CSS);
+	if (extraCss) {
+		inlineCss(article, extraCss);
+	}
 
 	return {
 		html: article.outerHTML,

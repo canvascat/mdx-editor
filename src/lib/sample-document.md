@@ -14,6 +14,7 @@ title: 欢迎使用 mdx-editor
 - PWA（`vite-plugin-pwa`，更新前会提示）
 - File System Access API（打开本地文件夹、目录树、自动保存）
 - 公众号排版（一键复制、目录、微信脚注、外链转 span）
+- 自定义文章主题和 CSS，以及二维码、代码 diff 组件
 
 ## GFM 示例
 
@@ -22,6 +23,7 @@ title: 欢迎使用 mdx-editor
   - [x] 接入基础技术栈
   - [x] 接入 File System Access API
   - [x] 接入公众号排版与一键复制
+  - [x] 接入自定义主题与内置组件
 
 表格：
 
@@ -43,3 +45,21 @@ const { html } = markdownToHtml("# Hello");
 脚注示例。[^1]
 
 [^1]: Sätteri 默认开启 GFM 和 frontmatter。
+
+## 内置组件
+
+二维码（也可用 `<QRCode value="https://satteri.bruits.org/" />`）：
+
+```qr
+https://satteri.bruits.org/
+```
+
+代码对比（也可用 `<CodeDiff>`）：
+
+```diff
+--- src/lib/compile-markdown.ts
++++ src/lib/compile-markdown.ts
+@@
+-const { html } = markdownToHtml(source);
++const { html } = markdownToHtml(rewriteBuiltinTags(source));
+```
