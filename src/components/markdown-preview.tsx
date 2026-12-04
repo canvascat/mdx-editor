@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type MarkdownPreviewProps = {
@@ -6,6 +6,8 @@ type MarkdownPreviewProps = {
 	css?: string;
 	error: string | null;
 };
+
+const PREVIEW_MESSAGE_SOURCE = "mdx-editor-preview";
 
 const PREVIEW_BASE_CSS = `
 	html, body {
@@ -36,40 +38,170 @@ const PREVIEW_BASE_CSS = `
 	}
 `;
 
-function ensurePreviewShell(doc: Document): void {
-	if (doc.getElementById("mdx-preview-root")) {
+const PREVIEW_BOOTSTRAP = `
+(() => {
+	const source = ${JSON.stringify(PREVIEW_MESSAGE_SOURCE)};
+	const dataEl = document.getElementById("mdx-preview-data");
+	const theme = document.getElementById("mdx-preview-theme");
+	const root = document.getElementById("mdx-preview-root");
+	if (!dataEl || !theme || !root) {
 		return;
 	}
+	const data = JSON.parse(dataEl.textContent || "{}");
+	theme.textContent = data.css || "";
+	root.innerHTML = data.html || "";
 
-	doc.documentElement.lang = "zh-CN";
+	const sendHeight = () => {
+		const height = Math.max(
+			root.scrollHeight,
+			document.documentElement.scrollHeight,
+			document.body.scrollHeight,
+		);
+		parent.postMessage({ source, type: "height", height }, "*");
+	};
 
-	const viewport = doc.createElement("meta");
-	viewport.name = "viewport";
-	viewport.content = "width=device-width, initial-scale=1";
-	doc.head.appendChild(viewport);
+	document.addEventListener("click", (event) => {
+		const target = event.target;
+		if (!(target instanceof Element)) {
+			return;
+		}
+		const anchor = target.closest("a");
+		if (!(anchor instanceof HTMLAnchorElement)) {
+			return;
+		}
+		const href = anchor.getAttribute("href");
+		if (!href || href.startsWith("#")) {
+			return;
+		}
+		event.preventDefault();
+		parent.postMessage({ source, type: "open", href: anchor.href }, "*");
+	});
 
-	const colorScheme = doc.createElement("meta");
-	colorScheme.name = "color-scheme";
-	colorScheme.content = "light";
-	doc.head.appendChild(colorScheme);
+	document.addEventListener("load", sendHeight, true);
+	document.fonts?.addEventListener("loadingdone", sendHeight);
+	const observer = new ResizeObserver(sendHeight);
+	observer.observe(root);
+	observer.observe(document.body);
+	sendHeight();
+})();
+`;
 
-	const baseStyle = doc.createElement("style");
-	baseStyle.textContent = PREVIEW_BASE_CSS;
-	doc.head.appendChild(baseStyle);
+type PreviewHeightMessage = {
+	source: typeof PREVIEW_MESSAGE_SOURCE;
+	type: "height";
+	height: number;
+};
 
-	const themeStyle = doc.createElement("style");
-	themeStyle.id = "mdx-preview-theme";
-	doc.head.appendChild(themeStyle);
+type PreviewOpenMessage = {
+	source: typeof PREVIEW_MESSAGE_SOURCE;
+	type: "open";
+	href: string;
+};
 
-	const article = doc.createElement("article");
-	article.className = "markdown-preview";
-	article.id = "mdx-preview-root";
-	doc.body.appendChild(article);
+type PreviewMessage = PreviewHeightMessage | PreviewOpenMessage;
+
+function isPreviewMessage(data: unknown): data is PreviewMessage {
+	if (!data || typeof data !== "object") {
+		return false;
+	}
+	const message = data as { source?: unknown; type?: unknown; height?: unknown; href?: unknown };
+	if (message.source !== PREVIEW_MESSAGE_SOURCE) {
+		return false;
+	}
+	if (
+		message.type === "height" &&
+		typeof message.height === "number" &&
+		Number.isFinite(message.height)
+	) {
+		return true;
+	}
+	return message.type === "open" && typeof message.href === "string";
+}
+
+function embedJson(value: unknown): string {
+	return JSON.stringify(value).replaceAll("<", "\\u003c");
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.onload = () => {
+			if (typeof reader.result === "string") {
+				resolve(reader.result);
+				return;
+			}
+			reject(new Error("Failed to read blob."));
+		};
+		reader.onerror = () => {
+			reject(reader.error ?? new Error("Failed to read blob."));
+		};
+		reader.readAsDataURL(blob);
+	});
+}
+
+async function inlineBlobUrls(html: string): Promise<string> {
+	const urls = [...new Set(html.match(/blob:[^\s"'<>]+/g) ?? [])];
+	if (urls.length === 0) {
+		return html;
+	}
+	const replacements = await Promise.all(
+		urls.map(async (url) => {
+			try {
+				const response = await fetch(url);
+				const dataUrl = await blobToDataUrl(await response.blob());
+				return [url, dataUrl] as const;
+			} catch {
+				return [url, url] as const;
+			}
+		}),
+	);
+	let result = html;
+	for (const [url, dataUrl] of replacements) {
+		result = result.split(url).join(dataUrl);
+	}
+	return result;
+}
+
+async function buildPreviewSrcdoc(html: string, css: string): Promise<string> {
+	const inlined = await inlineBlobUrls(html);
+	const payload = embedJson({ html: inlined, css });
+	return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<style>${PREVIEW_BASE_CSS}</style>
+<style id="mdx-preview-theme"></style>
+</head>
+<body>
+<article class="markdown-preview" id="mdx-preview-root"></article>
+<script type="application/json" id="mdx-preview-data">${payload}</script>
+<script>${PREVIEW_BOOTSTRAP}</script>
+</body>
+</html>`;
 }
 
 export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
+	const contentHeightRef = useRef(0);
+	const [srcDoc, setSrcDoc] = useState("");
+
+	useLayoutEffect(() => {
+		if (error) {
+			return;
+		}
+		let cancelled = false;
+		void buildPreviewSrcdoc(html, css ?? "").then((documentSource) => {
+			if (!cancelled) {
+				setSrcDoc(documentSource);
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
+	}, [css, error, html]);
 
 	useLayoutEffect(() => {
 		if (error) {
@@ -82,52 +214,22 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 			return;
 		}
 
-		const observers: ResizeObserver[] = [];
-
-		const syncHeight = () => {
-			const doc = iframe.contentDocument;
-			const root = doc?.getElementById("mdx-preview-root");
-			if (!doc || !root) {
-				return;
-			}
-			const contentHeight = Math.max(root.scrollHeight, doc.documentElement.scrollHeight);
+		const applyHeight = (contentHeight: number) => {
+			contentHeightRef.current = contentHeight;
 			const minHeight = container?.clientHeight ?? 0;
 			iframe.style.height = `${String(Math.max(contentHeight, minHeight))}px`;
 		};
 
-		const applyContent = () => {
-			const doc = iframe.contentDocument;
-			if (!doc) {
+		const onMessage = (event: MessageEvent) => {
+			if (event.source !== iframe.contentWindow || !isPreviewMessage(event.data)) {
 				return;
 			}
-			ensurePreviewShell(doc);
-			const theme = doc.getElementById("mdx-preview-theme");
-			if (theme) {
-				theme.textContent = css ?? "";
-			}
-			const root = doc.getElementById("mdx-preview-root");
-			if (root) {
-				root.innerHTML = html;
-			}
-			syncHeight();
-		};
-
-		const handlePreviewClick = (event: MouseEvent) => {
-			const target = event.target;
-			if (!(target instanceof Element)) {
+			if (event.data.type === "height") {
+				applyHeight(event.data.height);
 				return;
 			}
-			const anchor = target.closest("a");
-			if (!(anchor instanceof HTMLAnchorElement)) {
-				return;
-			}
-			const href = anchor.getAttribute("href");
-			if (!href || href.startsWith("#")) {
-				return;
-			}
-			event.preventDefault();
 			try {
-				const url = new URL(anchor.href, window.location.href);
+				const url = new URL(event.data.href);
 				if (url.protocol === "http:" || url.protocol === "https:") {
 					window.open(url.href, "_blank", "noopener,noreferrer");
 				}
@@ -136,59 +238,21 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 			}
 		};
 
-		const disconnectObservers = () => {
-			for (const observer of observers.splice(0)) {
-				observer.disconnect();
-			}
-		};
-
-		const bindDocument = () => {
-			const doc = iframe.contentDocument;
-			if (!doc) {
-				return;
-			}
-			ensurePreviewShell(doc);
-			const root = doc.getElementById("mdx-preview-root");
-			if (!root) {
-				return;
-			}
-
-			disconnectObservers();
-			doc.removeEventListener("click", handlePreviewClick);
-			doc.addEventListener("click", handlePreviewClick);
-			doc.addEventListener("load", syncHeight, true);
-			doc.fonts?.addEventListener("loadingdone", syncHeight);
-
-			const resizeObserver = new ResizeObserver(() => {
-				syncHeight();
-			});
-			resizeObserver.observe(root);
-			resizeObserver.observe(doc.body);
-			if (container) {
-				resizeObserver.observe(container);
-			}
-			observers.push(resizeObserver);
-			applyContent();
-		};
-
-		const handleLoad = () => {
-			bindDocument();
-		};
-
-		iframe.addEventListener("load", handleLoad);
-		if (iframe.contentDocument?.readyState === "complete") {
-			bindDocument();
+		const resizeObserver = container
+			? new ResizeObserver(() => {
+					applyHeight(contentHeightRef.current);
+				})
+			: null;
+		if (container && resizeObserver) {
+			resizeObserver.observe(container);
 		}
+		window.addEventListener("message", onMessage);
 
 		return () => {
-			iframe.removeEventListener("load", handleLoad);
-			const doc = iframe.contentDocument;
-			doc?.removeEventListener("click", handlePreviewClick);
-			doc?.removeEventListener("load", syncHeight, true);
-			doc?.fonts?.removeEventListener("loadingdone", syncHeight);
-			disconnectObservers();
+			window.removeEventListener("message", onMessage);
+			resizeObserver?.disconnect();
 		};
-	}, [css, error, html]);
+	}, [error, srcDoc]);
 
 	if (error) {
 		return (
@@ -206,8 +270,8 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 			<iframe
 				ref={iframeRef}
 				title="文章预览"
-				sandbox="allow-same-origin"
-				src="about:blank"
+				sandbox="allow-scripts"
+				srcDoc={srcDoc}
 				className="block min-h-full w-full border-0 bg-white"
 			/>
 		</div>
