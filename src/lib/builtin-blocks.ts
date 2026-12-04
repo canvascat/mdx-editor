@@ -1,4 +1,5 @@
 import { parseQrPayload, renderQrDataUrl, CARD_QR_SIZE } from "@/lib/qr";
+import { fenceLanguage, highlightCodeElement } from "@/lib/highlight-code";
 import { diffLineKind } from "@/lib/diff-lines";
 
 const CALLOUT_TITLES: Record<string, string> = {
@@ -81,20 +82,11 @@ export async function renderBuiltinBlocks(html: string): Promise<string> {
 		}
 	}
 
-	decorateCodeBlocks(root);
+	await decorateCodeBlocks(root);
 	upgradeCallouts(root);
 	upgradeImages(root);
 
 	return root.innerHTML;
-}
-
-function fenceLanguage(code: Element): string {
-	for (const name of code.classList) {
-		if (name.startsWith("language-")) {
-			return name.slice("language-".length).toLowerCase();
-		}
-	}
-	return "";
 }
 
 function replaceQrBlock(code: Element): void {
@@ -174,7 +166,13 @@ function replaceDiffBlock(code: Element): void {
 	pre.replaceWith(wrap);
 }
 
-function decorateCodeBlocks(root: HTMLElement): void {
+async function decorateCodeBlocks(root: HTMLElement): Promise<void> {
+	const codes = [...root.querySelectorAll("pre > code")].filter((code) => {
+		const lang = fenceLanguage(code);
+		return lang !== "qr" && lang !== "diff";
+	});
+	await Promise.all(codes.map((code) => highlightCodeElement(code)));
+
 	for (const pre of root.querySelectorAll("pre")) {
 		if (pre.classList.contains("mdx-code") || pre.querySelector(".mdx-code-tools")) {
 			continue;

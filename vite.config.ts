@@ -58,6 +58,19 @@ export default defineConfig({
 	preview: {
 		headers: isolationHeaders,
 	},
+	build: {
+		rollupOptions: {
+			output: {
+				chunkFileNames(chunkInfo) {
+					const ids = [chunkInfo.facadeModuleId, ...chunkInfo.moduleIds].join("\n");
+					if (/[/\\](?:@shikijs|shiki)[/\\]/.test(ids)) {
+						return "assets/shiki/[name]-[hash].js";
+					}
+					return "assets/[name]-[hash].js";
+				},
+			},
+		},
+	},
 	plugins: lazyPlugins(() => [
 		react(),
 		tailwindcss(),
@@ -97,9 +110,25 @@ export default defineConfig({
 			},
 			workbox: {
 				globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2,wasm}"],
+				// Shiki grammars are loaded on demand; do not precache the whole set.
+				globIgnores: ["**/assets/shiki/**"],
 				navigateFallback: `${base}index.html`,
 				// Sätteri's WASM is ~3.2 MB, above Workbox's 2 MiB default.
 				maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+				runtimeCaching: [
+					{
+						urlPattern: ({ url, sameOrigin }) =>
+							sameOrigin && url.pathname.includes("/assets/shiki/"),
+						handler: "CacheFirst",
+						options: {
+							cacheName: "shiki-grammars",
+							expiration: {
+								maxEntries: 80,
+								maxAgeSeconds: 60 * 60 * 24 * 30,
+							},
+						},
+					},
+				],
 			},
 		}),
 	]),
