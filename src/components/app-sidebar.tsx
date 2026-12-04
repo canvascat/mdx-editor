@@ -9,13 +9,13 @@ import {
 import { ComponentsPanel } from "@/components/sidebar/components-panel";
 import { SettingsPanel } from "@/components/sidebar/settings-panel";
 import { ThemesPanel } from "@/components/sidebar/themes-panel";
-import { WelcomePanel } from "@/components/sidebar/welcome-panel";
 import { WorkspacePanel, WorkspaceSectionActions } from "@/components/sidebar/workspace-panel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ArticleStyleState } from "@/hooks/use-article-style";
 import {
+	GUIDE_LABEL,
 	SIDEBAR_PAGE_LABELS,
 	SIDEBAR_SECTION_LABELS,
 	type SidebarSection,
@@ -23,6 +23,7 @@ import {
 } from "@/hooks/use-sidebar-nav";
 import type { Workspace } from "@/hooks/use-workspace";
 import type { EditorDocument } from "@/lib/editor-document";
+import { isGuideOpen } from "@/lib/editor-document";
 import { cn } from "@/lib/utils";
 
 type AppSidebarProps = {
@@ -33,6 +34,7 @@ type AppSidebarProps = {
 	onOpenTheme: (id: string) => void;
 	onOpenCustomCss: () => void;
 	onOpenComponent: (id: string) => void;
+	onOpenGuide: () => void;
 	onInsertComponent: (snippet: string) => void;
 	onActivateDocument?: () => void;
 };
@@ -45,10 +47,28 @@ export function AppSidebar({
 	onOpenTheme,
 	onOpenCustomCss,
 	onOpenComponent,
+	onOpenGuide,
 	onInsertComponent,
 	onActivateDocument,
 }: AppSidebarProps) {
 	const { open, toggle, sections, toggleSection, page, selectPage } = sidebar;
+	const guideOpen = isGuideOpen(editorDocument);
+
+	function handleOpenGuide() {
+		if (page === "settings") {
+			selectPage("main");
+			if (!guideOpen) {
+				onOpenGuide();
+			}
+			return;
+		}
+		if (guideOpen) {
+			onActivateDocument?.();
+			return;
+		}
+		selectPage("main");
+		onOpenGuide();
+	}
 
 	if (!open) {
 		return (
@@ -60,13 +80,7 @@ export function AppSidebar({
 					<PanelLeftIcon />
 				</IconButton>
 				<div className="mt-auto flex flex-col items-center gap-1">
-					<IconButton
-						label={SIDEBAR_PAGE_LABELS.welcome}
-						active={false}
-						onClick={() => {
-							selectPage("welcome");
-						}}
-					>
+					<IconButton label={GUIDE_LABEL} active={guideOpen} onClick={handleOpenGuide}>
 						<BookOpenIcon />
 					</IconButton>
 					<IconButton
@@ -103,11 +117,7 @@ export function AppSidebar({
 					<PanelLeftIcon />
 				</IconButton>
 			</div>
-			{page === "welcome" ? (
-				<div className="min-h-0 flex-1">
-					<WelcomePanel />
-				</div>
-			) : page === "settings" ? (
+			{page === "settings" ? (
 				<div className="min-h-0 flex-1">
 					<SettingsPanel />
 				</div>
@@ -154,12 +164,10 @@ export function AppSidebar({
 			)}
 			<div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border px-2 py-1.5">
 				<FooterButton
-					label={SIDEBAR_PAGE_LABELS.welcome}
+					label={GUIDE_LABEL}
 					icon={<BookOpenIcon />}
-					active={page === "welcome"}
-					onClick={() => {
-						selectPage("welcome");
-					}}
+					active={guideOpen}
+					onClick={handleOpenGuide}
 				/>
 				<FooterButton
 					label={SIDEBAR_PAGE_LABELS.settings}

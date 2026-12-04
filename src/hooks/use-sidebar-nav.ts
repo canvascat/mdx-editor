@@ -4,7 +4,7 @@ export const SIDEBAR_SECTIONS = ["themes", "components", "workspace"] as const;
 
 export type SidebarSection = (typeof SIDEBAR_SECTIONS)[number];
 
-export type SidebarPage = "main" | "welcome" | "settings";
+export type SidebarPage = "main" | "settings";
 
 const OPEN_KEY = "mdx-editor.sidebar-open";
 const SECTIONS_KEY = "mdx-editor.sidebar-sections";
@@ -18,9 +18,10 @@ export const SIDEBAR_SECTION_LABELS: Record<SidebarSection, string> = {
 
 export const SIDEBAR_PAGE_LABELS: Record<SidebarPage, string> = {
 	main: "侧边栏",
-	welcome: "使用指南",
 	settings: "设置",
 };
+
+export const GUIDE_LABEL = "使用指南";
 
 const DEFAULT_SECTIONS: Record<SidebarSection, boolean> = {
 	themes: false,
@@ -103,7 +104,7 @@ function readSections(): Record<SidebarSection, boolean> {
 function readPage(): SidebarPage {
 	try {
 		const value = window.localStorage.getItem(PAGE_KEY);
-		if (value === "welcome" || value === "settings" || value === "main") {
+		if (value === "settings" || value === "main") {
 			return value;
 		}
 	} catch {

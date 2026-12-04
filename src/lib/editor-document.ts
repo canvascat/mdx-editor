@@ -1,17 +1,21 @@
 import { getArticleTheme } from "@/lib/article-themes";
 import { getBuiltinComponentExample } from "@/lib/builtin-component-examples";
+import guideSource from "@/guide.mdx?raw";
 
 export type EditorDocument =
 	| { kind: "article" }
 	| { kind: "theme"; id: string }
 	| { kind: "custom-css" }
-	| { kind: "component"; id: string };
+	| { kind: "component"; id: string }
+	| { kind: "guide" };
 
 export type EditorDocumentContent = {
 	value: string;
 	language: "markdown" | "css";
 	readOnly: boolean;
 };
+
+export const GUIDE_FILE_NAME = "使用指南.mdx";
 
 export function getEditorDocumentLabel(document: EditorDocument): string | null {
 	if (document.kind === "article") {
@@ -23,6 +27,9 @@ export function getEditorDocumentLabel(document: EditorDocument): string | null 
 	if (document.kind === "component") {
 		return `${getBuiltinComponentExample(document.id).name}.mdx`;
 	}
+	if (document.kind === "guide") {
+		return GUIDE_FILE_NAME;
+	}
 	return `${getArticleTheme(document.id).name}.css`;
 }
 
@@ -32,6 +39,9 @@ export function getEditorDocumentHint(document: EditorDocument): string | null {
 	}
 	if (document.kind === "component") {
 		return "内置组件，无法修改";
+	}
+	if (document.kind === "guide") {
+		return "使用指南，无法修改";
 	}
 	if (document.kind === "custom-css") {
 		return "可编辑，会用于预览和复制到公众号";
@@ -43,7 +53,7 @@ export function getEditorDocumentStatus(document: EditorDocument): string | null
 	if (document.kind === "custom-css") {
 		return "已保存到浏览器";
 	}
-	if (document.kind === "theme" || document.kind === "component") {
+	if (document.kind === "theme" || document.kind === "component" || document.kind === "guide") {
 		return "只读";
 	}
 	return null;
@@ -51,6 +61,10 @@ export function getEditorDocumentStatus(document: EditorDocument): string | null
 
 export function isViewingArticle(document: EditorDocument): boolean {
 	return document.kind === "article";
+}
+
+export function isGuideOpen(document: EditorDocument): boolean {
+	return document.kind === "guide";
 }
 
 export function isEditorDocumentOpen(document: EditorDocument, themeId: string): boolean {
@@ -83,12 +97,22 @@ export function getEditorDocumentContent(
 			readOnly: true,
 		};
 	}
+	if (document.kind === "guide") {
+		return {
+			value: guideSource,
+			language: "markdown",
+			readOnly: true,
+		};
+	}
 	return { value: article, language: "markdown", readOnly: false };
 }
 
 export function getPreviewSource(document: EditorDocument, article: string): string {
 	if (document.kind === "component") {
 		return getBuiltinComponentExample(document.id).source;
+	}
+	if (document.kind === "guide") {
+		return guideSource;
 	}
 	return article;
 }

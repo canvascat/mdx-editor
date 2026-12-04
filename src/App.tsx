@@ -56,7 +56,7 @@ function App() {
 	}, [editorDocument]);
 
 	const previewSource = getPreviewSource(editorDocument, source);
-	const fromWorkspace = editorDocument.kind !== "component";
+	const fromWorkspace = editorDocument.kind !== "component" && editorDocument.kind !== "guide";
 
 	useEffect(() => {
 		const controller = new AbortController();
@@ -121,6 +121,9 @@ function App() {
 					}}
 					onOpenComponent={(id) => {
 						setEditorDocument({ kind: "component", id });
+					}}
+					onOpenGuide={() => {
+						setEditorDocument({ kind: "guide" });
 					}}
 					onInsertComponent={(snippet) => {
 						if (editorDocument.kind !== "article") {
