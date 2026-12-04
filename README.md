@@ -8,6 +8,7 @@
 - [Sätteri](https://satteri.bruits.org/) 在浏览器中通过 WASM 做实时预览
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/)（有更新时先提示再刷新）
 - [File System Access API](https://developer.mozilla.org/zh-CN/docs/Web/API/File_System_Access_API)（打开本地文件夹、目录树、自动保存；下次进入会尽量恢复上次的文件夹）
+- 公众号排版：一键复制（行内样式）、目录、微信脚注，以及把非公众号外链转成 `span`
 
 ## 开发
 
@@ -27,6 +28,17 @@ PWA 和服务 Worker 请用 `pnpm build && pnpm preview` 验证；开发服务�
 在桌面版 Chrome 或 Edge 中，可以用「打开文件夹」授权一个本地目录。目录树支持新建、重命名和删除，编辑后约 0.8 秒会自动写回文件，也可以用 `Ctrl/Cmd + S` 立即保存。目录句柄会记在 IndexedDB 里，刷新后如果还需要授权，点「恢复上次文件夹」即可。预览里的相对路径图片会从同一个工作区解析。
 
 Firefox、Safari 和大多数手机浏览器还不支持打开整个文件夹。这时会提示已降级为「打开单个文件 + 下载保存」。
+
+## 复制到公众号
+
+预览编译完成后，点「复制到公众号」。复制时会：
+
+- 套用一套浅色正文样式，并把样式写成行内 `style`（公众号编辑器通常不保留外部 CSS）
+- 在标题后插入目录（至少两个二级或三级标题时）
+- 把非微信公众号（`mp.weixin.qq.com`）的外链改成普通文字，并在文末列出「参考链接」脚注
+- 尽量把图片转成 data URL 一并写入剪贴板；过大或无法读取的图片需要在公众号里重新上传
+
+建议在桌面版 Chrome 或 Edge 中复制，然后粘贴到公众号后台的图文编辑器。
 
 ## 需要知道的限制
 

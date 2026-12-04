@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CopyWeChatButton } from "@/components/copy-wechat-button";
 import { FileTree } from "@/components/file-tree";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { MarkdownPreview } from "@/components/markdown-preview";
@@ -87,7 +88,13 @@ function App() {
 					</div>
 					<WorkspaceToolbar workspace={workspace} />
 				</div>
-				<ThemeToggle />
+				<div className="flex shrink-0 items-center gap-2">
+					<CopyWeChatButton
+						html={preview.status === "ready" ? preview.html : ""}
+						disabled={preview.status !== "ready"}
+					/>
+					<ThemeToggle />
+				</div>
 			</header>
 			<Separator />
 			{showFallbackNotice ? (

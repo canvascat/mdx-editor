@@ -4,7 +4,7 @@ title: 欢迎使用 mdx-editor
 
 # 欢迎使用 mdx-editor
 
-这是一个本地优先的 Markdown / MDX 编辑器。左侧用 [CodeMirror 6](https://codemirror.net/) 编辑，右侧由 [Sätteri](https://satteri.bruits.org/) 实时渲染。
+这是一个本地优先的 Markdown / MDX 编辑器。左侧用 [CodeMirror 6](https://codemirror.net/) 编辑，右侧由 [Sätteri](https://satteri.bruits.org/) 实时渲染。点「复制到公众号」可以把排好版的正文贴进微信公众号；像 [这个外链](https://example.com/) 会收成文末脚注。
 
 ## 已接入
 
@@ -13,6 +13,7 @@ title: 欢迎使用 mdx-editor
 - Sätteri（浏览器 WASM）
 - PWA（`vite-plugin-pwa`，更新前会提示）
 - File System Access API（打开本地文件夹、目录树、自动保存）
+- 公众号排版（一键复制、目录、微信脚注、外链转 span）
 
 ## GFM 示例
 
@@ -20,6 +21,7 @@ title: 欢迎使用 mdx-editor
   - [x] 初始化仓库
   - [x] 接入基础技术栈
   - [x] 接入 File System Access API
+  - [x] 接入公众号排版与一键复制
 
 表格：
 
