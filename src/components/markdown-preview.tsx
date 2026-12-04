@@ -7,13 +7,7 @@ type MarkdownPreviewProps = {
 	error: string | null;
 };
 
-const PREVIEW_SRCDOC = `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<style>
+const PREVIEW_BASE_CSS = `
 	html, body {
 		margin: 0;
 		padding: 0;
@@ -40,13 +34,38 @@ const PREVIEW_SRCDOC = `<!DOCTYPE html>
 		max-width: 100%;
 		height: auto;
 	}
-</style>
-<style id="mdx-preview-theme"></style>
-</head>
-<body>
-	<article class="markdown-preview" id="mdx-preview-root"></article>
-</body>
-</html>`;
+`;
+
+function ensurePreviewShell(doc: Document): void {
+	if (doc.getElementById("mdx-preview-root")) {
+		return;
+	}
+
+	doc.documentElement.lang = "zh-CN";
+
+	const viewport = doc.createElement("meta");
+	viewport.name = "viewport";
+	viewport.content = "width=device-width, initial-scale=1";
+	doc.head.appendChild(viewport);
+
+	const colorScheme = doc.createElement("meta");
+	colorScheme.name = "color-scheme";
+	colorScheme.content = "light";
+	doc.head.appendChild(colorScheme);
+
+	const baseStyle = doc.createElement("style");
+	baseStyle.textContent = PREVIEW_BASE_CSS;
+	doc.head.appendChild(baseStyle);
+
+	const themeStyle = doc.createElement("style");
+	themeStyle.id = "mdx-preview-theme";
+	doc.head.appendChild(themeStyle);
+
+	const article = doc.createElement("article");
+	article.className = "markdown-preview";
+	article.id = "mdx-preview-root";
+	doc.body.appendChild(article);
+}
 
 export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
@@ -81,6 +100,7 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 			if (!doc) {
 				return;
 			}
+			ensurePreviewShell(doc);
 			const theme = doc.getElementById("mdx-preview-theme");
 			if (theme) {
 				theme.textContent = css ?? "";
@@ -124,8 +144,12 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 
 		const bindDocument = () => {
 			const doc = iframe.contentDocument;
-			const root = doc?.getElementById("mdx-preview-root");
-			if (!doc || !root) {
+			if (!doc) {
+				return;
+			}
+			ensurePreviewShell(doc);
+			const root = doc.getElementById("mdx-preview-root");
+			if (!root) {
 				return;
 			}
 
@@ -152,13 +176,8 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 		};
 
 		iframe.addEventListener("load", handleLoad);
-		if (
-			iframe.contentDocument?.readyState === "complete" &&
-			iframe.contentDocument.getElementById("mdx-preview-root")
-		) {
+		if (iframe.contentDocument?.readyState === "complete") {
 			bindDocument();
-		} else {
-			applyContent();
 		}
 
 		return () => {
@@ -188,7 +207,7 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 				ref={iframeRef}
 				title="文章预览"
 				sandbox="allow-same-origin"
-				srcDoc={PREVIEW_SRCDOC}
+				src="about:blank"
 				className="block min-h-full w-full border-0 bg-white"
 			/>
 		</div>

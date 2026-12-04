@@ -62,12 +62,12 @@ export async function renderBuiltinBlocks(html: string): Promise<string> {
 		return html;
 	}
 
-	for (const link of [
+	for (const node of [
 		...root.querySelectorAll(
-			'link[rel="preload"], link[rel="prefetch"], link[rel="modulepreload"]',
+			'script, link[rel="preload"], link[rel="prefetch"], link[rel="modulepreload"]',
 		),
 	]) {
-		link.remove();
+		node.remove();
 	}
 
 	for (const code of [...root.querySelectorAll("pre > code")]) {

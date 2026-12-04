@@ -1,4 +1,4 @@
-import { useTheme } from "next-themes";
+import { useTheme } from "@/hooks/use-theme";
 import { ComponentsPanel } from "@/components/sidebar/components-panel";
 import { ThemesPanel } from "@/components/sidebar/themes-panel";
 import { Button } from "@/components/ui/button";
