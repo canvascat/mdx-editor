@@ -12,20 +12,21 @@ title: 欢迎使用 mdx-editor
 - CodeMirror 6
 - Sätteri（浏览器 WASM）
 - PWA（`vite-plugin-pwa`，更新前会提示）
+- File System Access API（打开本地文件夹、目录树、自动保存）
 
 ## GFM 示例
 
 - 任务列表
   - [x] 初始化仓库
   - [x] 接入基础技术栈
-  - [ ] 接入 File System Access API
+  - [x] 接入 File System Access API
 
 表格：
 
-| 模块 | 作用 |
-| --- | --- |
+| 模块   | 作用          |
+| ------ | ------------- |
 | 编辑器 | 编写 Markdown |
-| 预览 | 即时查看 HTML |
+| 预览   | 即时查看 HTML |
 
 行内代码 `markdownToHtml`，以及代码块：
 
