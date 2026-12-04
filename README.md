@@ -9,7 +9,7 @@
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/)（有更新时先提示再刷新）
 - [File System Access API](https://developer.mozilla.org/zh-CN/docs/Web/API/File_System_Access_API)（打开本地文件夹、目录树、自动保存；下次进入会尽量恢复上次的文件夹）
 - 公众号排版：一键复制（行内样式）、目录、微信脚注，以及把非公众号外链转成 `span`
-- 自定义文章主题和 CSS，以及内置二维码、代码 diff 组件
+- 自定义文章主题和 CSS，以及内置二维码、代码 diff 等 MDX 组件
 
 ## 开发
 
@@ -36,19 +36,20 @@ Firefox、Safari 和大多数手机浏览器还不支持打开整个文件夹。
 
 预览在同源 iframe 里渲染，和编辑器外壳的 Tailwind、暗色主题隔开。在「主题」里可以选择原创排版（默认、衬线、极简、笔记蓝、朱红、清青、暮紫、墨黑、松绿），也可以写自定义 CSS。选择器会自动限制在正文里，并同时用于预览和「复制到公众号」。这些样式是重新实现的，不是从其他项目搬来的。
 
-内置组件不执行文章里的 JavaScript：
+预览用 Sätteri 把文章编译成 MDX 组件并求值。内置组件会注册到运行时，可以直接这样写：
 
-```qr
-title=Sätteri
-https://satteri.bruits.org/
+```mdx
+<QRCode url="https://satteri.bruits.org/" />
+
+<QRCodeBlock url="https://satteri.bruits.org/" text="Sätteri" />
+
+<CodeDiff
+	code={`- old
++ new`}
+/>
 ```
 
-或 `<QRCodeBlock url="https://satteri.bruits.org/" text="Sätteri" />`。普通 ` ```qr ` 只生成一张二维码；带标题时会排成卡片。
-
-```diff
-- old
-+ new
-```
+也可以继续用 `qr` / `diff` 代码块。普通 `qr` 只生成一张二维码；带标题或使用 `QRCodeBlock` 时会排成卡片。
 
 提示块：
 
@@ -81,4 +82,4 @@ Cross-Origin-Embedder-Policy: require-corp
 
 `pnpm dev` 和 `pnpm preview` 已经配好。部署到静态托管时，也要在对应平台加上同样的响应头。
 
-当前预览走 `markdownToHtml`，不会执行 MDX 里的 JavaScript。自定义组件的安全求值会在后续再做。
+当前预览会求值 MDX：`<QRCode />`、`<QRCodeBlock />`、`<CodeDiff />` 是注册好的内置组件，花括号里的表达式会作为 JavaScript 运行。暂不支持 `import` 自定义文件或 npm 包；遇到未注册的组件时，预览会报错。

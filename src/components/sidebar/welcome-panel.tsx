@@ -41,7 +41,9 @@ export function WelcomePanel() {
 				<section className="space-y-1.5">
 					<h3 className="font-medium">请注意</h3>
 					<p className="text-muted-foreground">
-						当前预览不会执行文章里的 JavaScript。自定义组件的安全求值会在后续版本再加。
+						文章按 MDX 编译，可以直接写 <code>{"<QRCode />"}</code>、
+						<code>{"<QRCodeBlock />"}</code>、<code>{"<CodeDiff />"}</code>{" "}
+						这些内置组件。花括号里的表达式会作为 JavaScript 运行，暂不支持 import 自定义文件。
 					</p>
 				</section>
 			</div>

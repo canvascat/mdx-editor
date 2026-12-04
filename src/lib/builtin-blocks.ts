@@ -1,9 +1,5 @@
-import { encode } from "uqr";
-
-const DEFAULT_QR_SIZE = 192;
-const CARD_QR_SIZE = 96;
-const MIN_QR_SIZE = 80;
-const MAX_QR_SIZE = 400;
+import { parseQrPayload, renderQrDataUrl, CARD_QR_SIZE } from "@/lib/qr";
+import { diffLineKind } from "@/lib/diff-lines";
 
 const CALLOUT_TITLES: Record<string, string> = {
 	note: "备注",
@@ -56,30 +52,6 @@ const CALLOUT_ALIASES: Record<string, string> = {
 	example: "info",
 };
 
-export function rewriteBuiltinTags(source: string): string {
-	return transformOutsideCodeFences(source, (chunk) => {
-		let next = chunk.replace(/<QRCodeBlock\b([^>]*)\/>/gi, (_match, attrs: string) =>
-			qrFenceFromAttrs(attrs, "", true),
-		);
-		next = next.replace(
-			/<QRCodeBlock\b([^>]*)>([\s\S]*?)<\/QRCodeBlock>/gi,
-			(_match, attrs: string, body: string) => qrFenceFromAttrs(attrs, body, true),
-		);
-		next = next.replace(/<QRCode\b([^>]*)\/>/gi, (_match, attrs: string) =>
-			qrFenceFromAttrs(attrs),
-		);
-		next = next.replace(
-			/<QRCode\b([^>]*)>([\s\S]*?)<\/QRCode>/gi,
-			(_match, attrs: string, body: string) => qrFenceFromAttrs(attrs, body),
-		);
-		next = next.replace(
-			/<CodeDiff\b[^>]*>([\s\S]*?)<\/CodeDiff>/gi,
-			(_match, body: string) => `\n\`\`\`diff\n${String(body).trim()}\n\`\`\`\n`,
-		);
-		return next;
-	});
-}
-
 export async function renderBuiltinBlocks(html: string): Promise<string> {
 	const document = new DOMParser().parseFromString(
 		`<div id="mdx-builtin-root">${html}</div>`,
@@ -88,6 +60,14 @@ export async function renderBuiltinBlocks(html: string): Promise<string> {
 	const root = document.getElementById("mdx-builtin-root");
 	if (!root) {
 		return html;
+	}
+
+	for (const link of [
+		...root.querySelectorAll(
+			'link[rel="preload"], link[rel="prefetch"], link[rel="modulepreload"]',
+		),
+	]) {
+		link.remove();
 	}
 
 	for (const code of [...root.querySelectorAll("pre > code")]) {
@@ -108,43 +88,10 @@ export async function renderBuiltinBlocks(html: string): Promise<string> {
 	return root.innerHTML;
 }
 
-function qrFenceFromAttrs(attrs: string, body = "", card = false): string {
-	const parsed = parseAttrs(attrs);
-	const value = parsed.value ?? parsed.url ?? parsed.text ?? body.trim();
-	const lines: string[] = [];
-	if (card || parsed.title || parsed.text) {
-		lines.push("card=1");
-	}
-	if (parsed.title || parsed.text) {
-		lines.push(`title=${parsed.title ?? parsed.text}`);
-	}
-	if (parsed.size) {
-		lines.push(`size=${parsed.size}`);
-	}
-	if (value && value !== parsed.title && value !== parsed.text) {
-		lines.push(value);
-	} else if (parsed.url) {
-		lines.push(parsed.url);
-	}
-	return `\n\`\`\`qr\n${lines.join("\n")}\n\`\`\`\n`;
-}
-
-function parseAttrs(attrs: string): Record<string, string> {
-	const result: Record<string, string> = {};
-	const pattern = /([:@]?[\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}|(\S+))/g;
-	for (const match of attrs.matchAll(pattern)) {
-		const key = (match[1] ?? "").replace(/^:/, "");
-		result[key] = (match[2] ?? match[3] ?? match[4] ?? match[5] ?? "")
-			.trim()
-			.replace(/^['"]|['"]$/g, "");
-	}
-	return result;
-}
-
 function fenceLanguage(code: Element): string {
-	for (const className of code.classList) {
-		if (className.startsWith("language-")) {
-			return className.slice("language-".length).split(/\s+/)[0] ?? "";
+	for (const name of code.classList) {
+		if (name.startsWith("language-")) {
+			return name.slice("language-".length).toLowerCase();
 		}
 	}
 	return "";
@@ -209,66 +156,6 @@ function replaceQrBlock(code: Element): void {
 	}
 }
 
-function parseQrPayload(text: string): {
-	value: string;
-	size: number;
-	title: string;
-	card: boolean;
-} {
-	const lines = text.trim().split(/\r?\n/);
-	let size = DEFAULT_QR_SIZE;
-	let title = "";
-	let card = false;
-	const body: string[] = [];
-	for (const line of lines) {
-		const trimmed = line.trim();
-		const sizeMatch = /^(?:size\s*=\s*|@size\s+)(\d+)/i.exec(trimmed);
-		if (sizeMatch) {
-			size = clamp(Number(sizeMatch[1]), MIN_QR_SIZE, MAX_QR_SIZE);
-			continue;
-		}
-		const titleMatch = /^(?:title|text)\s*=\s*(.*)$/i.exec(trimmed);
-		if (titleMatch) {
-			title = titleMatch[1]?.trim() ?? "";
-			continue;
-		}
-		if (/^card\s*=\s*(1|true|yes)$/i.test(trimmed)) {
-			card = true;
-			continue;
-		}
-		body.push(line);
-	}
-	return { value: body.join("\n").trim(), size, title, card };
-}
-
-function renderQrDataUrl(text: string, size: number): string {
-	const qr = encode(text, { ecc: "M", border: 2 });
-	const canvas = document.createElement("canvas");
-	const scale = Math.max(2, Math.round(size / qr.size));
-	const pixels = qr.size * scale;
-	canvas.width = pixels;
-	canvas.height = pixels;
-	const context = canvas.getContext("2d");
-	if (!context) {
-		throw new Error("无法生成二维码");
-	}
-	context.fillStyle = "#ffffff";
-	context.fillRect(0, 0, pixels, pixels);
-	context.fillStyle = "#000000";
-	for (let y = 0; y < qr.size; y += 1) {
-		const row = qr.data[y];
-		if (!row) {
-			continue;
-		}
-		for (let x = 0; x < qr.size; x += 1) {
-			if (row[x]) {
-				context.fillRect(x * scale, y * scale, scale, scale);
-			}
-		}
-	}
-	return canvas.toDataURL("image/png");
-}
-
 function replaceDiffBlock(code: Element): void {
 	const pre = code.parentElement;
 	if (!(pre instanceof HTMLElement)) {
@@ -285,27 +172,6 @@ function replaceDiffBlock(code: Element): void {
 		wrap.append(row);
 	}
 	pre.replaceWith(wrap);
-}
-
-function diffLineKind(line: string): "add" | "del" | "hunk" | "file" | "ctx" {
-	if (
-		line.startsWith("+++") ||
-		line.startsWith("---") ||
-		line.startsWith("diff ") ||
-		line.startsWith("index ")
-	) {
-		return "file";
-	}
-	if (line.startsWith("@@")) {
-		return "hunk";
-	}
-	if (line.startsWith("+")) {
-		return "add";
-	}
-	if (line.startsWith("-")) {
-		return "del";
-	}
-	return "ctx";
 }
 
 function decorateCodeBlocks(root: HTMLElement): void {
@@ -406,22 +272,4 @@ function upgradeImages(root: HTMLElement): void {
 		caption.textContent = desc;
 		figure.append(caption);
 	}
-}
-
-function clamp(value: number, min: number, max: number): number {
-	return Math.min(max, Math.max(min, value));
-}
-
-function transformOutsideCodeFences(source: string, rewrite: (chunk: string) => string): string {
-	const fence = /(^|\n)(```+|~~~+)[^\n]*\n[\s\S]*?\2[ \t]*(?=\n|$)/g;
-	let last = 0;
-	let output = "";
-	for (const match of source.matchAll(fence)) {
-		const start = match.index ?? 0;
-		output += rewrite(source.slice(last, start));
-		output += match[0];
-		last = start + match[0].length;
-	}
-	output += rewrite(source.slice(last));
-	return output;
 }

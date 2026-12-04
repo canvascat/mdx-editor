@@ -10,7 +10,7 @@ title: 欢迎使用 mdx-editor
 
 - shadcn/ui（Nova 风格）
 - CodeMirror 6
-- Sätteri（浏览器 WASM）
+- Sätteri（浏览器 WASM，MDX 求值）
 - PWA（`vite-plugin-pwa`，更新前会提示）
 - File System Access API（打开本地文件夹、目录树、自动保存）
 - 公众号排版（一键复制、目录、微信脚注、外链转 span）
@@ -24,6 +24,7 @@ title: 欢迎使用 mdx-editor
   - [x] 接入 File System Access API
   - [x] 接入公众号排版与一键复制
   - [x] 接入自定义主题与内置组件
+  - [x] 接入内置 MDX 组件求值
 
 表格：
 
@@ -32,15 +33,16 @@ title: 欢迎使用 mdx-editor
 | 编辑器 | 编写 Markdown |
 | 预览   | 即时查看 HTML |
 
-行内代码 `markdownToHtml`，以及代码块：
+行内代码 `evaluate`，以及代码块：
 
 ```ts
-import { markdownToHtml } from "satteri";
+import { evaluate } from "satteri";
+import * as runtime from "react/jsx-runtime";
 
-const { html } = markdownToHtml("# Hello");
+const { default: Content } = evaluate("# Hello", { ...runtime });
 ```
 
-> 当前预览走 HTML 渲染路径，不会执行 MDX 中的 JavaScript。自定义组件的安全求值会在后续版本再加。
+> 文章按 MDX 编译。`<QRCode />` 这类内置组件会真正渲染；`{表达式}` 会作为 JavaScript 运行。暂不支持 `import` 自定义文件。
 
 脚注示例。[^1]
 
@@ -58,19 +60,17 @@ const { html } = markdownToHtml("# Hello");
 
 ## 内置组件
 
-二维码卡片（也可用 `<QRCodeBlock url="https://satteri.bruits.org/" text="Sätteri" />`）：
+二维码和二维码卡片：
 
-```qr
-title=Sätteri
-https://satteri.bruits.org/
-```
+<QRCode url="https://satteri.bruits.org/" />
 
-代码对比（也可用 `<CodeDiff>`）：
+<QRCodeBlock url="https://satteri.bruits.org/" text="Sätteri" />
 
-```diff
---- src/lib/compile-markdown.ts
+也可以继续用 ` ```qr ` 代码块。代码对比：
+
+<CodeDiff code={`--- src/lib/compile-markdown.ts
 +++ src/lib/compile-markdown.ts
 @@
 -const { html } = markdownToHtml(source);
-+const { html } = markdownToHtml(rewriteBuiltinTags(source));
-```
++const { default: Content } = evaluate(source, runtime);
+`} />
