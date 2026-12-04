@@ -44,7 +44,7 @@ export function CopyWeChatButton({ html, extraCss, disabled = false }: CopyWeCha
 
 	return (
 		<Button
-			variant="outline"
+			variant="ghost"
 			size="xs"
 			disabled={disabled || pending || !html.trim()}
 			onClick={() => {
