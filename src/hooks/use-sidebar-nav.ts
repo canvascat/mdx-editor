@@ -4,6 +4,7 @@ export type SidebarPage = "main" | "settings";
 
 const OPEN_KEY = "mdx-editor.sidebar-open";
 const PAGE_KEY = "mdx-editor.sidebar-page";
+const WIDTH_KEY = "mdx-editor.sidebar-width";
 
 export const SIDEBAR_PAGE_LABELS: Record<SidebarPage, string> = {
 	main: "侧边栏",
@@ -12,9 +13,15 @@ export const SIDEBAR_PAGE_LABELS: Record<SidebarPage, string> = {
 
 export const GUIDE_LABEL = "使用指南";
 
+export const SIDEBAR_DEFAULT_WIDTH = 256;
+export const SIDEBAR_MIN_WIDTH = 180;
+export const SIDEBAR_MAX_WIDTH = 480;
+export const SIDEBAR_COLLAPSED_WIDTH = 40;
+
 export function useSidebarNav() {
 	const [open, setOpen] = useState(readOpen);
 	const [page, setPage] = useState<SidebarPage>(readPage);
+	const [width, setWidth] = useState(readWidth);
 
 	useEffect(() => {
 		window.localStorage.setItem(OPEN_KEY, open ? "1" : "0");
@@ -23,6 +30,10 @@ export function useSidebarNav() {
 	useEffect(() => {
 		window.localStorage.setItem(PAGE_KEY, page);
 	}, [page]);
+
+	useEffect(() => {
+		window.localStorage.setItem(WIDTH_KEY, String(width));
+	}, [width]);
 
 	function toggle() {
 		setOpen((value) => !value);
@@ -39,7 +50,30 @@ export function useSidebarNav() {
 		setOpen(true);
 	}
 
-	return { open, toggle, page, selectPage };
+	function resizeTo(pixels: number) {
+		if (pixels < SIDEBAR_MIN_WIDTH) {
+			setOpen(false);
+			return;
+		}
+		setOpen(true);
+		setWidth(clampSidebarWidth(pixels));
+	}
+
+	function nudge(delta: number) {
+		if (!open) {
+			if (delta > 0) {
+				setOpen(true);
+			}
+			return;
+		}
+		resizeTo(width + delta);
+	}
+
+	return { open, toggle, page, selectPage, width, resizeTo, nudge };
+}
+
+export function clampSidebarWidth(value: number): number {
+	return Math.round(Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, value)));
 }
 
 function readOpen(): boolean {
@@ -64,4 +98,19 @@ function readPage(): SidebarPage {
 		// Ignore unavailable storage.
 	}
 	return "main";
+}
+
+function readWidth(): number {
+	try {
+		const raw = window.localStorage.getItem(WIDTH_KEY);
+		if (raw) {
+			const parsed = Number.parseInt(raw, 10);
+			if (Number.isFinite(parsed)) {
+				return clampSidebarWidth(parsed);
+			}
+		}
+	} catch {
+		// Ignore unavailable storage.
+	}
+	return SIDEBAR_DEFAULT_WIDTH;
 }

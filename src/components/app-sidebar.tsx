@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { BookOpenIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
 import { SettingsPanel } from "@/components/sidebar/settings-panel";
 import { WorkspacePanel } from "@/components/sidebar/workspace-panel";
@@ -7,7 +7,14 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { ArticleStyleState } from "@/hooks/use-article-style";
-import { GUIDE_LABEL, SIDEBAR_PAGE_LABELS, type useSidebarNav } from "@/hooks/use-sidebar-nav";
+import {
+	GUIDE_LABEL,
+	SIDEBAR_COLLAPSED_WIDTH,
+	SIDEBAR_MAX_WIDTH,
+	SIDEBAR_MIN_WIDTH,
+	SIDEBAR_PAGE_LABELS,
+	type useSidebarNav,
+} from "@/hooks/use-sidebar-nav";
 import type { Workspace } from "@/hooks/use-workspace";
 import type { EditorDocument } from "@/lib/editor-document";
 import { isGuideOpen } from "@/lib/editor-document";
@@ -38,8 +45,19 @@ export function AppSidebar({
 	onInsertComponent,
 	onActivateDocument,
 }: AppSidebarProps) {
-	const { open, toggle, page, selectPage } = sidebar;
+	const { open, toggle, page, selectPage, width, resizeTo, nudge } = sidebar;
 	const guideOpen = isGuideOpen(editorDocument);
+	const rootRef = useRef<HTMLElement>(null);
+	const widthStyle = { width: open ? width : SIDEBAR_COLLAPSED_WIDTH };
+	const resizeHandle = (
+		<SidebarResizeHandle
+			open={open}
+			width={width}
+			sidebarRef={rootRef}
+			onResize={resizeTo}
+			onNudge={nudge}
+		/>
+	);
 
 	function handleOpenGuide() {
 		if (page === "settings") {
@@ -60,8 +78,10 @@ export function AppSidebar({
 	if (!open) {
 		return (
 			<nav
+				ref={rootRef}
 				aria-label="侧边栏"
-				className="flex w-10 shrink-0 flex-col items-center border-r border-sidebar-border bg-sidebar py-2 text-sidebar-foreground"
+				style={widthStyle}
+				className="relative flex shrink-0 flex-col items-center border-r border-sidebar-border bg-sidebar py-2 text-sidebar-foreground"
 			>
 				<IconButton label="打开侧边栏" onClick={toggle}>
 					<PanelLeftIcon />
@@ -80,12 +100,17 @@ export function AppSidebar({
 						<SettingsIcon />
 					</IconButton>
 				</div>
+				{resizeHandle}
 			</nav>
 		);
 	}
 
 	return (
-		<aside className="flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+		<aside
+			ref={rootRef}
+			style={widthStyle}
+			className="relative flex shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
+		>
 			<div className="flex h-9 shrink-0 items-center gap-1 border-b border-sidebar-border px-2">
 				{page === "main" ? (
 					<WorkspaceSwitcher workspace={workspace} />
@@ -139,6 +164,7 @@ export function AppSidebar({
 					}}
 				/>
 			</div>
+			{resizeHandle}
 		</aside>
 	);
 }
@@ -198,5 +224,88 @@ function FooterButton({ label, icon, active, className, onClick }: FooterButtonP
 			{icon}
 			{label}
 		</Button>
+	);
+}
+
+type SidebarResizeHandleProps = {
+	open: boolean;
+	width: number;
+	sidebarRef: RefObject<HTMLElement | null>;
+	onResize: (width: number) => void;
+	onNudge: (delta: number) => void;
+};
+
+function SidebarResizeHandle({
+	open,
+	width,
+	sidebarRef,
+	onResize,
+	onNudge,
+}: SidebarResizeHandleProps) {
+	const [dragging, setDragging] = useState(false);
+
+	function updateFromPointer(event: PointerEvent<HTMLDivElement>) {
+		const left = sidebarRef.current?.getBoundingClientRect().left ?? 0;
+		onResize(event.clientX - left);
+	}
+
+	return (
+		<div
+			role="separator"
+			aria-label="调整侧边栏宽度"
+			aria-orientation="vertical"
+			aria-valuemin={SIDEBAR_MIN_WIDTH}
+			aria-valuemax={SIDEBAR_MAX_WIDTH}
+			aria-valuenow={open ? width : SIDEBAR_COLLAPSED_WIDTH}
+			tabIndex={0}
+			className={cn(
+				"absolute inset-y-0 right-0 z-20 w-2 translate-x-1/2 cursor-col-resize touch-none",
+				"after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-transparent",
+				"hover:after:bg-sidebar-border",
+				dragging && "after:bg-ring",
+			)}
+			onPointerDown={(event) => {
+				if (event.button !== 0) {
+					return;
+				}
+				event.preventDefault();
+				setDragging(true);
+				event.currentTarget.setPointerCapture(event.pointerId);
+				updateFromPointer(event);
+			}}
+			onPointerMove={(event) => {
+				if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+					return;
+				}
+				updateFromPointer(event);
+			}}
+			onPointerUp={(event) => {
+				if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+					event.currentTarget.releasePointerCapture(event.pointerId);
+				}
+				setDragging(false);
+			}}
+			onPointerCancel={() => {
+				setDragging(false);
+			}}
+			onKeyDown={(event) => {
+				if (event.key === "ArrowLeft") {
+					event.preventDefault();
+					onNudge(-16);
+				} else if (event.key === "ArrowRight") {
+					event.preventDefault();
+					onNudge(16);
+				} else if (event.key === "Home") {
+					event.preventDefault();
+					onResize(SIDEBAR_MIN_WIDTH);
+				} else if (event.key === "End") {
+					event.preventDefault();
+					onResize(SIDEBAR_MAX_WIDTH);
+				} else if (event.key === "Enter" || event.key === " ") {
+					event.preventDefault();
+					onNudge(open ? -SIDEBAR_MAX_WIDTH : SIDEBAR_MIN_WIDTH);
+				}
+			}}
+		/>
 	);
 }
