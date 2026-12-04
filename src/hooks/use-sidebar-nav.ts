@@ -1,20 +1,9 @@
 import { useEffect, useState } from "react";
 
-export const SIDEBAR_SECTIONS = ["themes", "components", "workspace"] as const;
-
-export type SidebarSection = (typeof SIDEBAR_SECTIONS)[number];
-
 export type SidebarPage = "main" | "settings";
 
 const OPEN_KEY = "mdx-editor.sidebar-open";
-const SECTIONS_KEY = "mdx-editor.sidebar-sections";
 const PAGE_KEY = "mdx-editor.sidebar-page";
-
-export const SIDEBAR_SECTION_LABELS: Record<SidebarSection, string> = {
-	themes: "主题",
-	components: "组件",
-	workspace: "工作区",
-};
 
 export const SIDEBAR_PAGE_LABELS: Record<SidebarPage, string> = {
 	main: "侧边栏",
@@ -22,16 +11,10 @@ export const SIDEBAR_PAGE_LABELS: Record<SidebarPage, string> = {
 };
 
 export const GUIDE_LABEL = "使用指南";
-
-const DEFAULT_SECTIONS: Record<SidebarSection, boolean> = {
-	themes: false,
-	components: false,
-	workspace: true,
-};
+export const WORKSPACE_LABEL = "工作区";
 
 export function useSidebarNav() {
 	const [open, setOpen] = useState(readOpen);
-	const [sections, setSections] = useState<Record<SidebarSection, boolean>>(readSections);
 	const [page, setPage] = useState<SidebarPage>(readPage);
 
 	useEffect(() => {
@@ -39,23 +22,11 @@ export function useSidebarNav() {
 	}, [open]);
 
 	useEffect(() => {
-		window.localStorage.setItem(SECTIONS_KEY, JSON.stringify(sections));
-	}, [sections]);
-
-	useEffect(() => {
 		window.localStorage.setItem(PAGE_KEY, page);
 	}, [page]);
 
 	function toggle() {
 		setOpen((value) => !value);
-	}
-
-	function toggleSection(id: SidebarSection) {
-		setSections((current) => ({ ...current, [id]: !current[id] }));
-		setPage("main");
-		if (!open) {
-			setOpen(true);
-		}
 	}
 
 	function selectPage(next: SidebarPage) {
@@ -69,7 +40,7 @@ export function useSidebarNav() {
 		setOpen(true);
 	}
 
-	return { open, toggle, sections, toggleSection, page, selectPage };
+	return { open, toggle, page, selectPage };
 }
 
 function readOpen(): boolean {
@@ -82,23 +53,6 @@ function readOpen(): boolean {
 		// Ignore unavailable storage.
 	}
 	return true;
-}
-
-function readSections(): Record<SidebarSection, boolean> {
-	try {
-		const value = window.localStorage.getItem(SECTIONS_KEY);
-		if (value) {
-			const parsed = JSON.parse(value) as Partial<Record<SidebarSection, boolean>>;
-			return {
-				themes: parsed.themes ?? DEFAULT_SECTIONS.themes,
-				components: parsed.components ?? DEFAULT_SECTIONS.components,
-				workspace: parsed.workspace ?? DEFAULT_SECTIONS.workspace,
-			};
-		}
-	} catch {
-		// Ignore unavailable or invalid storage.
-	}
-	return { ...DEFAULT_SECTIONS };
 }
 
 function readPage(): SidebarPage {

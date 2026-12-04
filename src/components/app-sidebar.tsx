@@ -1,14 +1,6 @@
 import type { ReactNode } from "react";
-import {
-	BookOpenIcon,
-	ChevronDownIcon,
-	ChevronRightIcon,
-	PanelLeftIcon,
-	SettingsIcon,
-} from "lucide-react";
-import { ComponentsPanel } from "@/components/sidebar/components-panel";
+import { BookOpenIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
 import { SettingsPanel } from "@/components/sidebar/settings-panel";
-import { ThemesPanel } from "@/components/sidebar/themes-panel";
 import { WorkspacePanel, WorkspaceSectionActions } from "@/components/sidebar/workspace-panel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -17,8 +9,7 @@ import type { ArticleStyleState } from "@/hooks/use-article-style";
 import {
 	GUIDE_LABEL,
 	SIDEBAR_PAGE_LABELS,
-	SIDEBAR_SECTION_LABELS,
-	type SidebarSection,
+	WORKSPACE_LABEL,
 	type useSidebarNav,
 } from "@/hooks/use-sidebar-nav";
 import type { Workspace } from "@/hooks/use-workspace";
@@ -51,7 +42,7 @@ export function AppSidebar({
 	onInsertComponent,
 	onActivateDocument,
 }: AppSidebarProps) {
-	const { open, toggle, sections, toggleSection, page, selectPage } = sidebar;
+	const { open, toggle, page, selectPage } = sidebar;
 	const guideOpen = isGuideOpen(editorDocument);
 
 	function handleOpenGuide() {
@@ -119,47 +110,26 @@ export function AppSidebar({
 			</div>
 			{page === "settings" ? (
 				<div className="min-h-0 flex-1">
-					<SettingsPanel />
+					<SettingsPanel
+						articleStyle={articleStyle}
+						editorDocument={editorDocument}
+						onOpenTheme={onOpenTheme}
+						onOpenCustomCss={onOpenCustomCss}
+						onOpenComponent={onOpenComponent}
+						onInsertComponent={onInsertComponent}
+					/>
 				</div>
 			) : (
 				<ScrollArea className="min-h-0 flex-1">
-					<SidebarSection
-						id="themes"
-						open={sections.themes}
-						onToggle={() => {
-							toggleSection("themes");
-						}}
-					>
-						<ThemesPanel
-							style={articleStyle}
-							editorDocument={editorDocument}
-							onOpenTheme={onOpenTheme}
-							onOpenCustomCss={onOpenCustomCss}
-						/>
-					</SidebarSection>
-					<SidebarSection
-						id="components"
-						open={sections.components}
-						onToggle={() => {
-							toggleSection("components");
-						}}
-					>
-						<ComponentsPanel
-							editorDocument={editorDocument}
-							onOpen={onOpenComponent}
-							onInsert={onInsertComponent}
-						/>
-					</SidebarSection>
-					<SidebarSection
-						id="workspace"
-						open={sections.workspace}
-						onToggle={() => {
-							toggleSection("workspace");
-						}}
-						actions={<WorkspaceSectionActions workspace={workspace} />}
-					>
+					<section className="pt-1">
+						<div className="flex h-7 items-center gap-0.5 px-2">
+							<span className="min-w-0 flex-1 truncate px-1 text-[11px] font-medium text-muted-foreground">
+								{WORKSPACE_LABEL}
+							</span>
+							<WorkspaceSectionActions workspace={workspace} />
+						</div>
 						<WorkspacePanel workspace={workspace} onActivateDocument={onActivateDocument} />
-					</SidebarSection>
+					</section>
 				</ScrollArea>
 			)}
 			<div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border px-2 py-1.5">
@@ -180,39 +150,6 @@ export function AppSidebar({
 				/>
 			</div>
 		</aside>
-	);
-}
-
-type SidebarSectionProps = {
-	id: SidebarSection;
-	open: boolean;
-	onToggle: () => void;
-	actions?: ReactNode;
-	children: ReactNode;
-};
-
-function SidebarSection({ id, open, onToggle, actions, children }: SidebarSectionProps) {
-	const label = SIDEBAR_SECTION_LABELS[id];
-	return (
-		<section className="pt-1">
-			<div className="flex h-7 items-center gap-0.5 px-2">
-				<button
-					type="button"
-					aria-expanded={open}
-					className="flex min-w-0 flex-1 items-center gap-1 rounded-md px-1 text-[11px] font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
-					onClick={onToggle}
-				>
-					{open ? (
-						<ChevronDownIcon className="size-3 shrink-0" />
-					) : (
-						<ChevronRightIcon className="size-3 shrink-0" />
-					)}
-					<span className="truncate">{label}</span>
-				</button>
-				{actions}
-			</div>
-			{open ? children : null}
-		</section>
 	);
 }
 
