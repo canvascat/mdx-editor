@@ -4,7 +4,7 @@ import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { basicSetup } from "codemirror";
+import { editorSetup } from "@/lib/editor-setup";
 
 const editorTheme = EditorView.theme({
 	"&": {
@@ -93,7 +93,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
 				state: EditorState.create({
 					doc: initialValueRef.current,
 					extensions: [
-						basicSetup,
+						editorSetup,
 						languageCompartmentRef.current.of(languageExtension(initialLanguageRef.current)),
 						readOnlyCompartmentRef.current.of(readOnlyExtensions(initialReadOnlyRef.current)),
 						editorTheme,
