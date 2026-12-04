@@ -117,7 +117,7 @@ export function AppSidebar({
 				</div>
 			) : (
 				<ScrollArea className="min-h-0 flex-1">
-					<div className="pt-1">
+					<div className="flex min-h-full flex-col pt-1">
 						<WorkspacePanel workspace={workspace} onActivateDocument={onActivateDocument} />
 					</div>
 				</ScrollArea>

@@ -1,10 +1,18 @@
-import { CheckIcon, ChevronsUpDownIcon, FileIcon, FolderIcon, XIcon } from "lucide-react";
+import {
+	CheckIcon,
+	ChevronsUpDownIcon,
+	FileIcon,
+	FolderIcon,
+	HistoryIcon,
+	XIcon,
+} from "lucide-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
+	DropdownMenuShortcut,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Workspace } from "@/hooks/use-workspace";
@@ -16,7 +24,8 @@ type WorkspaceSwitcherProps = {
 
 export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
 	const { workspaces, activeWorkspace, capabilities } = workspace;
-	const title = activeWorkspace?.name ?? "mdx-editor";
+	const title = activeWorkspace?.name ?? (capabilities.directory ? "未打开文件夹" : "未打开文件");
+	const openShortcut = isApplePlatform() ? "⌘O" : "Ctrl+O";
 
 	return (
 		<DropdownMenu>
@@ -33,9 +42,14 @@ export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
 				<ChevronsUpDownIcon className="size-3 shrink-0 opacity-70" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="start" side="bottom" sideOffset={6} className="w-72">
-				<DropdownMenuLabel>最近工作区</DropdownMenuLabel>
+				<DropdownMenuLabel className="flex items-center gap-1.5">
+					<HistoryIcon className="size-3.5" />
+					最近工作区
+				</DropdownMenuLabel>
 				{workspaces.length === 0 ? (
-					<div className="px-1.5 py-1.5 text-xs text-muted-foreground">还没有工作区</div>
+					<div className="px-1.5 py-1.5 text-xs text-muted-foreground">
+						{capabilities.directory ? "打开过的文件夹会显示在这里。" : "打开过的文件会显示在这里。"}
+					</div>
 				) : (
 					workspaces.map((entry) => {
 						const active = entry.id === activeWorkspace?.id;
@@ -75,6 +89,7 @@ export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
 					>
 						<FolderIcon className="size-3.5" />
 						打开文件夹...
+						<DropdownMenuShortcut>{openShortcut}</DropdownMenuShortcut>
 					</DropdownMenuItem>
 				) : null}
 				<DropdownMenuItem
@@ -100,4 +115,11 @@ export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);
+}
+
+function isApplePlatform(): boolean {
+	if (typeof navigator === "undefined") {
+		return false;
+	}
+	return /Mac|iPhone|iPad/.test(navigator.platform) || navigator.userAgent.includes("Mac");
 }

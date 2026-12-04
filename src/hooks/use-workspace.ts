@@ -1204,16 +1204,29 @@ export function useWorkspace() {
 
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
-			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+			if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) {
+				return;
+			}
+			const key = event.key.toLowerCase();
+			if (key === "s") {
 				event.preventDefault();
 				void save();
+				return;
+			}
+			if (key === "o") {
+				event.preventDefault();
+				if (capabilities.directory) {
+					void openFolder();
+					return;
+				}
+				void openFile();
 			}
 		};
 		window.addEventListener("keydown", onKeyDown, true);
 		return () => {
 			window.removeEventListener("keydown", onKeyDown, true);
 		};
-	}, [save]);
+	}, [capabilities.directory, openFile, openFolder, save]);
 
 	return {
 		capabilities,

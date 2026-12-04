@@ -1,4 +1,5 @@
 import { FileIcon, FolderIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { FileTree } from "@/components/file-tree";
 import {
 	ContextMenu,
@@ -18,12 +19,28 @@ export function WorkspacePanel({ workspace, onActivateDocument }: WorkspacePanel
 	const { activeWorkspace, treesById, currentFile } = workspace;
 
 	if (!activeWorkspace) {
+		const canOpenFolder = workspace.capabilities.directory;
 		return (
-			<div className="px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-				<p>还没有工作区。点左上角可以打开一个本地文件夹或文件。</p>
-				{workspace.capabilities.directory ? null : (
-					<p className="mt-1.5">当前浏览器不能打开整个文件夹，可以先打开单个文件。</p>
-				)}
+			<div className="flex min-h-full flex-col items-center justify-center px-4 py-8 text-center">
+				<FolderIcon className="size-10 text-muted-foreground/40" strokeWidth={1.25} />
+				<p className="mt-3 text-sm font-medium">
+					{canOpenFolder ? "没有打开的文件夹" : "没有打开的文件"}
+				</p>
+				<p className="mt-1 max-w-44 text-[11px] leading-relaxed text-muted-foreground">
+					{canOpenFolder
+						? "打开一个文件夹，即可在这里浏览其中的文件。"
+						: "打开一个文件，即可在这里编辑。当前浏览器不能打开整个文件夹。"}
+				</p>
+				<Button
+					type="button"
+					size="sm"
+					className="mt-4"
+					onClick={() => {
+						void (canOpenFolder ? workspace.openFolder() : workspace.openFile());
+					}}
+				>
+					{canOpenFolder ? "打开文件夹" : "打开文件"}
+				</Button>
 			</div>
 		);
 	}
