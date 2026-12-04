@@ -21,9 +21,10 @@ import type { Workspace } from "@/hooks/use-workspace";
 
 type WorkspacePanelProps = {
 	workspace: Workspace;
+	onActivateDocument?: () => void;
 };
 
-export function WorkspacePanel({ workspace }: WorkspacePanelProps) {
+export function WorkspacePanel({ workspace, onActivateDocument }: WorkspacePanelProps) {
 	const {
 		capabilities,
 		directoryHandle,
@@ -142,6 +143,7 @@ export function WorkspacePanel({ workspace }: WorkspacePanelProps) {
 							directoryName={directoryName}
 							currentFile={currentFile}
 							workspace={workspace}
+							onActivateDocument={onActivateDocument}
 							showHeader={false}
 						/>
 					</div>

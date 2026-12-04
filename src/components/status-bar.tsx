@@ -1,6 +1,16 @@
+import { ChevronsUpDownIcon } from "lucide-react";
 import { CopyWeChatButton } from "@/components/copy-wechat-button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { ArticleStyleState } from "@/hooks/use-article-style";
 import type { Workspace } from "@/hooks/use-workspace";
+import type { EditorDocument } from "@/lib/editor-document";
+import { getEditorDocumentLabel } from "@/lib/editor-document";
 import { cn } from "@/lib/utils";
 
 type PreviewStatus = "loading" | "ready" | "error";
@@ -10,7 +20,8 @@ type StatusBarProps = {
 	articleStyle: ArticleStyleState;
 	previewStatus: PreviewStatus;
 	previewHtml: string;
-	onShowThemes: () => void;
+	editorDocument: EditorDocument;
+	onShowArticle: () => void;
 };
 
 export function StatusBar({
@@ -18,7 +29,8 @@ export function StatusBar({
 	articleStyle,
 	previewStatus,
 	previewHtml,
-	onShowThemes,
+	editorDocument,
+	onShowArticle,
 }: StatusBarProps) {
 	const { currentFile, dirty, saving, save } = workspace;
 	const fileLabel = currentFile?.path ?? "欢迎.md";
@@ -33,6 +45,8 @@ export function StatusBar({
 		previewStatus === "loading" ? "编译中" : previewStatus === "error" ? "预览出错" : "预览已更新";
 	const themeName =
 		articleStyle.themes.find((theme) => theme.id === articleStyle.themeId)?.name ?? "默认";
+	const cssLabel = getEditorDocumentLabel(editorDocument);
+	const viewingCss = editorDocument.kind !== "article";
 
 	return (
 		<footer className="flex h-7 shrink-0 items-center gap-2 border-t border-border bg-background px-2 text-[11px] text-muted-foreground">
@@ -40,28 +54,37 @@ export function StatusBar({
 				type="button"
 				className={cn(
 					"min-w-0 truncate rounded-sm px-1.5 py-0.5 text-left hover:bg-muted hover:text-foreground",
-					dirty && "text-amber-600 dark:text-amber-400",
+					!viewingCss && dirty && "text-amber-600 dark:text-amber-400",
+					viewingCss && "text-muted-foreground",
 				)}
-				title={dirty ? "保存当前文件" : fileLabel}
+				title={viewingCss ? "返回文章" : dirty ? "保存当前文件" : fileLabel}
 				onClick={() => {
+					if (viewingCss) {
+						onShowArticle();
+						return;
+					}
 					if (dirty || saving) {
 						void save();
 					}
 				}}
 			>
-				<span className="font-medium text-foreground">{fileLabel}</span>
+				<span className={cn("font-medium", !viewingCss && "text-foreground")}>{fileLabel}</span>
 				<span className="mx-1 text-border">·</span>
 				<span>{saveLabel}</span>
 			</button>
-			<div className="ml-auto flex min-w-0 items-center gap-1">
-				<button
-					type="button"
-					className="truncate rounded-sm px-1.5 py-0.5 hover:bg-muted hover:text-foreground"
-					title="选择预览主题"
-					onClick={onShowThemes}
+			{cssLabel ? (
+				<span
+					className="min-w-0 truncate rounded-sm px-1.5 py-0.5 text-foreground"
+					title={cssLabel}
 				>
-					预览主题：{themeName}
-				</button>
+					<span className="font-medium">{cssLabel}</span>
+					<span className="mx-1 text-border">·</span>
+					<span className="text-muted-foreground">
+						{editorDocument.kind === "theme" ? "只读" : "已保存到浏览器"}
+					</span>
+				</span>
+			) : null}
+			<div className="ml-auto flex min-w-0 items-center gap-1">
 				<span className={cn("px-1.5 py-0.5", previewStatus === "error" && "text-destructive")}>
 					{previewLabel}
 				</span>
@@ -70,6 +93,36 @@ export function StatusBar({
 					extraCss={articleStyle.wechatCss}
 					disabled={previewStatus !== "ready"}
 				/>
+				<DropdownMenu>
+					<DropdownMenuTrigger
+						render={
+							<button
+								type="button"
+								className="inline-flex max-w-48 min-w-0 items-center gap-0.5 truncate rounded-sm px-1.5 py-0.5 hover:bg-muted hover:text-foreground"
+								title="切换预览主题"
+							/>
+						}
+					>
+						<span className="truncate">预览主题：{themeName}</span>
+						<ChevronsUpDownIcon className="size-3 shrink-0 opacity-70" />
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" side="top" sideOffset={6} className="w-44 min-w-44">
+						<DropdownMenuRadioGroup
+							value={articleStyle.themeId}
+							onValueChange={(value) => {
+								if (typeof value === "string") {
+									articleStyle.setThemeId(value);
+								}
+							}}
+						>
+							{articleStyle.themes.map((theme) => (
+								<DropdownMenuRadioItem key={theme.id} value={theme.id} className="text-xs">
+									{theme.name}
+								</DropdownMenuRadioItem>
+							))}
+						</DropdownMenuRadioGroup>
+					</DropdownMenuContent>
+				</DropdownMenu>
 			</div>
 		</footer>
 	);

@@ -27,15 +27,15 @@ export function WelcomePanel() {
 				<section className="space-y-1.5">
 					<h3 className="font-medium">主题和组件</h3>
 					<p className="text-muted-foreground">
-						「主题」里可以选择文章排版，或写自定义
-						CSS，会同时用于预览和复制到公众号。「组件」里可以把提示块、二维码、代码对比等插入到光标处。
+						「主题」里可以打开各套排版的 CSS。内置主题只能查看，不能修改；自定义 CSS
+						可以在编辑器里改，会同时用于预览和复制到公众号。用哪套排版，在右下角状态栏切换。「组件」里可以把提示块、二维码、代码对比等插入到光标处。
 					</p>
 				</section>
 				<section className="space-y-1.5">
 					<h3 className="font-medium">预览和复制</h3>
 					<p className="text-muted-foreground">
 						预览在隔离的 iframe
-						里渲染，不受编辑器亮暗色影响。底部状态栏可以看到保存状态和当前预览主题。编译完成后，可以用状态栏里的「复制到公众号」。
+						里渲染，不受编辑器亮暗色影响。底部状态栏可以看到保存状态，右下角可以切换预览主题。编译完成后，可以用状态栏里的「复制到公众号」。
 					</p>
 				</section>
 				<section className="space-y-1.5">

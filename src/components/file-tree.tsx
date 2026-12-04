@@ -26,6 +26,7 @@ type FileTreeProps = {
 	currentFile: OpenDocument | null;
 	workspace: Workspace;
 	showHeader?: boolean;
+	onActivateDocument?: () => void;
 };
 
 export function FileTree({
@@ -35,6 +36,7 @@ export function FileTree({
 	currentFile,
 	workspace,
 	showHeader = true,
+	onActivateDocument,
 }: FileTreeProps) {
 	return (
 		<div className="flex h-full min-h-0 flex-col">
@@ -85,6 +87,7 @@ export function FileTree({
 								depth={0}
 								currentPath={currentFile?.path ?? null}
 								workspace={workspace}
+								onActivateDocument={onActivateDocument}
 							/>
 						))
 					)}
@@ -99,9 +102,10 @@ type TreeItemProps = {
 	depth: number;
 	currentPath: string | null;
 	workspace: Workspace;
+	onActivateDocument?: () => void;
 };
 
-function TreeItem({ node, depth, currentPath, workspace }: TreeItemProps) {
+function TreeItem({ node, depth, currentPath, workspace, onActivateDocument }: TreeItemProps) {
 	const [open, setOpen] = useState(depth < 2);
 	const isCurrent = currentPath === node.path;
 	const isDirectory = node.kind === "directory";
@@ -123,6 +127,10 @@ function TreeItem({ node, depth, currentPath, workspace }: TreeItemProps) {
 							onClick={() => {
 								if (isDirectory) {
 									setOpen((value) => !value);
+									return;
+								}
+								if (currentPath === node.path) {
+									onActivateDocument?.();
 									return;
 								}
 								void workspace.openTreeFile(node);
@@ -195,6 +203,7 @@ function TreeItem({ node, depth, currentPath, workspace }: TreeItemProps) {
 							depth={depth + 1}
 							currentPath={currentPath}
 							workspace={workspace}
+							onActivateDocument={onActivateDocument}
 						/>
 					))
 				: null}

@@ -225,6 +225,9 @@ importers:
       '@bruits/satteri-wasm32-wasi':
         specifier: 0.11.7
         version: 0.11.7
+      '@codemirror/lang-css':
+        specifier: ^6.3.1
+        version: 6.3.1
       '@codemirror/lang-markdown':
         specifier: ^6.5.3
         version: 6.5.3

@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { css } from "@codemirror/lang-css";
 import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
-import { EditorState } from "@codemirror/state";
+import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { basicSetup } from "codemirror";
 
@@ -38,9 +39,13 @@ const editorTheme = EditorView.theme({
 	},
 });
 
+export type EditorLanguage = "markdown" | "css";
+
 type MarkdownEditorProps = {
 	value: string;
 	onChange: (value: string) => void;
+	language?: EditorLanguage;
+	readOnly?: boolean;
 };
 
 export type MarkdownEditorHandle = {
@@ -48,16 +53,20 @@ export type MarkdownEditorHandle = {
 };
 
 export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(
-	function MarkdownEditor({ value, onChange }, ref) {
+	function MarkdownEditor({ value, onChange, language = "markdown", readOnly = false }, ref) {
 		const parentRef = useRef<HTMLDivElement>(null);
 		const viewRef = useRef<EditorView | null>(null);
 		const onChangeRef = useRef(onChange);
 		const initialValueRef = useRef(value);
+		const languageCompartmentRef = useRef(new Compartment());
+		const readOnlyCompartmentRef = useRef(new Compartment());
+		const initialLanguageRef = useRef(language);
+		const initialReadOnlyRef = useRef(readOnly);
 
 		useImperativeHandle(ref, () => ({
 			insertSnippet(text: string) {
 				const view = viewRef.current;
-				if (!view) {
+				if (!view || view.state.readOnly) {
 					return;
 				}
 				const selection = view.state.selection.main;
@@ -85,7 +94,8 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
 					doc: initialValueRef.current,
 					extensions: [
 						basicSetup,
-						markdown({ codeLanguages: languages }),
+						languageCompartmentRef.current.of(languageExtension(initialLanguageRef.current)),
+						readOnlyCompartmentRef.current.of(readOnlyExtensions(initialReadOnlyRef.current)),
 						editorTheme,
 						EditorView.lineWrapping,
 						EditorView.updateListener.of((update) => {
@@ -110,6 +120,19 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
 			if (!view) {
 				return;
 			}
+			view.dispatch({
+				effects: [
+					languageCompartmentRef.current.reconfigure(languageExtension(language)),
+					readOnlyCompartmentRef.current.reconfigure(readOnlyExtensions(readOnly)),
+				],
+			});
+		}, [language, readOnly]);
+
+		useEffect(() => {
+			const view = viewRef.current;
+			if (!view) {
+				return;
+			}
 			const current = view.state.doc.toString();
 			if (current !== value) {
 				view.dispatch({
@@ -121,6 +144,14 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
 		return <div ref={parentRef} className="h-full min-h-0 overflow-hidden" />;
 	},
 );
+
+function languageExtension(language: EditorLanguage) {
+	return language === "css" ? css() : markdown({ codeLanguages: languages });
+}
+
+function readOnlyExtensions(readOnly: boolean) {
+	return [EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)];
+}
 
 function normalizeSnippet(doc: string, index: number, text: string): string {
 	const snippet = text.replace(/^\n+/, "").replace(/\n+$/, "") + "\n";
