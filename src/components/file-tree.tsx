@@ -25,6 +25,7 @@ type FileTreeProps = {
 	directoryName: string;
 	currentFile: OpenDocument | null;
 	workspace: Workspace;
+	showHeader?: boolean;
 };
 
 export function FileTree({
@@ -33,40 +34,43 @@ export function FileTree({
 	directoryName,
 	currentFile,
 	workspace,
+	showHeader = true,
 }: FileTreeProps) {
 	return (
 		<div className="flex h-full min-h-0 flex-col">
-			<ContextMenu>
-				<ContextMenuTrigger className="flex h-9 shrink-0 items-center px-3 text-xs font-medium">
-					<span className="truncate" title={directoryName}>
-						{directoryName}
-					</span>
-				</ContextMenuTrigger>
-				<ContextMenuContent>
-					<ContextMenuItem
-						onClick={() => {
-							void workspace.createFile(directoryHandle, "");
-						}}
-					>
-						新建文件
-					</ContextMenuItem>
-					<ContextMenuItem
-						onClick={() => {
-							void workspace.createFolder(directoryHandle, "");
-						}}
-					>
-						新建文件夹
-					</ContextMenuItem>
-					<ContextMenuSeparator />
-					<ContextMenuItem
-						onClick={() => {
-							void workspace.closeFolder();
-						}}
-					>
-						关闭文件夹
-					</ContextMenuItem>
-				</ContextMenuContent>
-			</ContextMenu>
+			{showHeader ? (
+				<ContextMenu>
+					<ContextMenuTrigger className="flex h-9 shrink-0 items-center px-3 text-xs font-medium">
+						<span className="truncate" title={directoryName}>
+							{directoryName}
+						</span>
+					</ContextMenuTrigger>
+					<ContextMenuContent>
+						<ContextMenuItem
+							onClick={() => {
+								void workspace.createFile(directoryHandle, "");
+							}}
+						>
+							新建文件
+						</ContextMenuItem>
+						<ContextMenuItem
+							onClick={() => {
+								void workspace.createFolder(directoryHandle, "");
+							}}
+						>
+							新建文件夹
+						</ContextMenuItem>
+						<ContextMenuSeparator />
+						<ContextMenuItem
+							onClick={() => {
+								void workspace.closeFolder();
+							}}
+						>
+							关闭文件夹
+						</ContextMenuItem>
+					</ContextMenuContent>
+				</ContextMenu>
+			) : null}
 			<ScrollArea className="min-h-0 flex-1">
 				<div className="px-1 pb-3">
 					{tree.length === 0 ? (

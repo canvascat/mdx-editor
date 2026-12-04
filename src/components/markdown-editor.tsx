@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import { EditorState } from "@codemirror/state";
@@ -43,59 +43,90 @@ type MarkdownEditorProps = {
 	onChange: (value: string) => void;
 };
 
-export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
-	const parentRef = useRef<HTMLDivElement>(null);
-	const viewRef = useRef<EditorView | null>(null);
-	const onChangeRef = useRef(onChange);
-	const initialValueRef = useRef(value);
+export type MarkdownEditorHandle = {
+	insertSnippet: (text: string) => void;
+};
 
-	useEffect(() => {
-		onChangeRef.current = onChange;
-	}, [onChange]);
+export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorProps>(
+	function MarkdownEditor({ value, onChange }, ref) {
+		const parentRef = useRef<HTMLDivElement>(null);
+		const viewRef = useRef<EditorView | null>(null);
+		const onChangeRef = useRef(onChange);
+		const initialValueRef = useRef(value);
 
-	useEffect(() => {
-		const parent = parentRef.current;
-		if (!parent) {
-			return;
-		}
+		useImperativeHandle(ref, () => ({
+			insertSnippet(text: string) {
+				const view = viewRef.current;
+				if (!view) {
+					return;
+				}
+				const selection = view.state.selection.main;
+				const insert = normalizeSnippet(view.state.doc.toString(), selection.from, text);
+				view.dispatch({
+					changes: { from: selection.from, to: selection.to, insert },
+					selection: { anchor: selection.from + insert.length },
+				});
+				view.focus();
+			},
+		}));
 
-		const view = new EditorView({
-			state: EditorState.create({
-				doc: initialValueRef.current,
-				extensions: [
-					basicSetup,
-					markdown({ codeLanguages: languages }),
-					editorTheme,
-					EditorView.lineWrapping,
-					EditorView.updateListener.of((update) => {
-						if (update.docChanged) {
-							onChangeRef.current(update.state.doc.toString());
-						}
-					}),
-				],
-			}),
-			parent,
-		});
-		viewRef.current = view;
+		useEffect(() => {
+			onChangeRef.current = onChange;
+		}, [onChange]);
 
-		return () => {
-			view.destroy();
-			viewRef.current = null;
-		};
-	}, []);
+		useEffect(() => {
+			const parent = parentRef.current;
+			if (!parent) {
+				return;
+			}
 
-	useEffect(() => {
-		const view = viewRef.current;
-		if (!view) {
-			return;
-		}
-		const current = view.state.doc.toString();
-		if (current !== value) {
-			view.dispatch({
-				changes: { from: 0, to: current.length, insert: value },
+			const view = new EditorView({
+				state: EditorState.create({
+					doc: initialValueRef.current,
+					extensions: [
+						basicSetup,
+						markdown({ codeLanguages: languages }),
+						editorTheme,
+						EditorView.lineWrapping,
+						EditorView.updateListener.of((update) => {
+							if (update.docChanged) {
+								onChangeRef.current(update.state.doc.toString());
+							}
+						}),
+					],
+				}),
+				parent,
 			});
-		}
-	}, [value]);
+			viewRef.current = view;
 
-	return <div ref={parentRef} className="h-full min-h-0 overflow-hidden" />;
+			return () => {
+				view.destroy();
+				viewRef.current = null;
+			};
+		}, []);
+
+		useEffect(() => {
+			const view = viewRef.current;
+			if (!view) {
+				return;
+			}
+			const current = view.state.doc.toString();
+			if (current !== value) {
+				view.dispatch({
+					changes: { from: 0, to: current.length, insert: value },
+				});
+			}
+		}, [value]);
+
+		return <div ref={parentRef} className="h-full min-h-0 overflow-hidden" />;
+	},
+);
+
+function normalizeSnippet(doc: string, index: number, text: string): string {
+	const snippet = text.replace(/^\n+/, "").replace(/\n+$/, "") + "\n";
+	if (index === 0) {
+		return snippet;
+	}
+	const prefix = doc.slice(0, index).endsWith("\n") ? "" : "\n";
+	return `${prefix}${snippet}`;
 }

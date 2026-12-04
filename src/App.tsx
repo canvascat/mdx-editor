@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ArticleStyleDialog } from "@/components/article-style-dialog";
-import { CopyWeChatButton } from "@/components/copy-wechat-button";
-import { FileTree } from "@/components/file-tree";
-import { MarkdownEditor } from "@/components/markdown-editor";
+import { ActivityBar } from "@/components/activity-bar";
+import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/markdown-editor";
 import { MarkdownPreview } from "@/components/markdown-preview";
 import { PwaToasts } from "@/components/pwa-toasts";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ComponentsPanel } from "@/components/sidebar/components-panel";
+import { SettingsPanel } from "@/components/sidebar/settings-panel";
+import { SidebarFrame } from "@/components/sidebar/sidebar-frame";
+import { ThemesPanel } from "@/components/sidebar/themes-panel";
+import { WelcomePanel } from "@/components/sidebar/welcome-panel";
+import { WorkspacePanel } from "@/components/sidebar/workspace-panel";
+import { StatusBar } from "@/components/status-bar";
 import { WorkspaceDialogs } from "@/components/workspace-dialogs";
-import { WorkspaceToolbar } from "@/components/workspace-toolbar";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
-import { Separator } from "@/components/ui/separator";
 import { useArticleStyle } from "@/hooks/use-article-style";
+import { useSidebarNav } from "@/hooks/use-sidebar-nav";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { compileMarkdown } from "@/lib/compile-markdown";
 import { revokeObjectUrls, rewriteLocalMedia } from "@/lib/rewrite-local-media";
@@ -25,8 +26,9 @@ type PreviewState =
 function App() {
 	const workspace = useWorkspace();
 	const articleStyle = useArticleStyle();
-	const { source, setSource, directoryHandle, directoryName, tree, currentFile, capabilities } =
-		workspace;
+	const sidebar = useSidebarNav();
+	const editorRef = useRef<MarkdownEditorHandle>(null);
+	const { source, setSource, directoryHandle, currentFile } = workspace;
 	const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
 	const objectUrlsRef = useRef<string[]>([]);
 
@@ -68,8 +70,6 @@ function App() {
 		};
 	}, []);
 
-	const showFallbackNotice = !capabilities.directory;
-
 	return (
 		<div className="flex h-svh min-h-0 flex-col bg-background">
 			<PwaToasts />
@@ -77,70 +77,49 @@ function App() {
 				confirmRequest={workspace.confirmRequest}
 				nameRequest={workspace.nameRequest}
 			/>
-			<header className="flex h-12 shrink-0 items-center justify-between gap-3 px-3">
-				<div className="flex min-w-0 items-center gap-3">
-					<div className="flex shrink-0 items-center gap-2">
-						<h1 className="text-sm font-medium">mdx-editor</h1>
-						<Badge variant="secondary">
-							{preview.status === "loading"
-								? "编译中"
-								: preview.status === "error"
-									? "出错"
-									: "预览已更新"}
-						</Badge>
-					</div>
-					<WorkspaceToolbar workspace={workspace} />
-				</div>
-				<div className="flex shrink-0 items-center gap-2">
-					<ArticleStyleDialog style={articleStyle} />
-					<CopyWeChatButton
-						html={preview.status === "ready" ? preview.html : ""}
-						extraCss={articleStyle.wechatCss}
-						disabled={preview.status !== "ready"}
-					/>
-					<ThemeToggle />
-				</div>
-			</header>
-			<Separator />
-			{showFallbackNotice ? (
-				<div className="px-3 py-2">
-					<Alert>
-						<AlertTitle>当前浏览器不能打开整个文件夹</AlertTitle>
-						<AlertDescription>
-							已降级为打开单个文件，保存时会下载 Markdown。桌面版 Chrome 或 Edge
-							可以授权后打开本地目录、浏览目录树，并自动保存。
-						</AlertDescription>
-					</Alert>
-				</div>
-			) : null}
-			<div className="min-h-0 flex-1">
-				<ResizablePanelGroup orientation="horizontal" className="h-full">
-					{directoryHandle && directoryName ? (
-						<>
-							<ResizablePanel defaultSize="20" minSize="14" maxSize="40">
-								<FileTree
-									tree={tree}
-									directoryHandle={directoryHandle}
-									directoryName={directoryName}
-									currentFile={currentFile}
-									workspace={workspace}
-								/>
+			<div className="flex min-h-0 flex-1">
+				<ActivityBar view={sidebar.view} open={sidebar.open} onSelect={sidebar.select} />
+				{sidebar.open ? (
+					<SidebarFrame view={sidebar.view}>
+						{sidebar.view === "welcome" ? <WelcomePanel /> : null}
+						{sidebar.view === "components" ? (
+							<ComponentsPanel
+								onInsert={(snippet) => {
+									editorRef.current?.insertSnippet(snippet);
+								}}
+							/>
+						) : null}
+						{sidebar.view === "themes" ? <ThemesPanel style={articleStyle} /> : null}
+						{sidebar.view === "workspace" ? <WorkspacePanel workspace={workspace} /> : null}
+						{sidebar.view === "settings" ? <SettingsPanel /> : null}
+					</SidebarFrame>
+				) : null}
+				<div className="flex min-h-0 min-w-0 flex-1 flex-col">
+					<div className="min-h-0 flex-1">
+						<ResizablePanelGroup orientation="horizontal" className="h-full">
+							<ResizablePanel defaultSize="50" minSize="20">
+								<MarkdownEditor ref={editorRef} value={source} onChange={setSource} />
 							</ResizablePanel>
 							<ResizableHandle withHandle />
-						</>
-					) : null}
-					<ResizablePanel defaultSize={directoryHandle ? "40" : "50"} minSize="20">
-						<MarkdownEditor value={source} onChange={setSource} />
-					</ResizablePanel>
-					<ResizableHandle withHandle />
-					<ResizablePanel defaultSize={directoryHandle ? "40" : "50"} minSize="20">
-						<MarkdownPreview
-							html={preview.status === "ready" ? preview.html : ""}
-							css={articleStyle.previewCss}
-							error={preview.status === "error" ? preview.message : null}
-						/>
-					</ResizablePanel>
-				</ResizablePanelGroup>
+							<ResizablePanel defaultSize="50" minSize="20">
+								<MarkdownPreview
+									html={preview.status === "ready" ? preview.html : ""}
+									css={articleStyle.previewCss}
+									error={preview.status === "error" ? preview.message : null}
+								/>
+							</ResizablePanel>
+						</ResizablePanelGroup>
+					</div>
+					<StatusBar
+						workspace={workspace}
+						articleStyle={articleStyle}
+						previewStatus={preview.status}
+						previewHtml={preview.status === "ready" ? preview.html : ""}
+						onShowThemes={() => {
+							sidebar.show("themes");
+						}}
+					/>
+				</div>
 			</div>
 		</div>
 	);
