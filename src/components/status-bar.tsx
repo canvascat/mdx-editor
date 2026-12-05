@@ -1,5 +1,6 @@
 import { ChevronsUpDownIcon } from "lucide-react";
 import { CopyWeChatButton } from "@/components/copy-wechat-button";
+import { ExportMenu } from "@/components/export-menu";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -17,6 +18,7 @@ import {
 import type { Workspace } from "@/hooks/use-workspace";
 import type { EditorDocument } from "@/lib/editor-document";
 import {
+	getEditorDocumentContent,
 	getEditorDocumentLabel,
 	getEditorDocumentStatus,
 	isViewingArticle,
@@ -58,6 +60,12 @@ export function StatusBar({
 	const overlayLabel = getEditorDocumentLabel(editorDocument);
 	const overlayStatus = getEditorDocumentStatus(editorDocument);
 	const viewingArticle = isViewingArticle(editorDocument);
+	const editorContent = getEditorDocumentContent(
+		editorDocument,
+		workspace.source,
+		articleStyle.customCss,
+	);
+	const sourceName = viewingArticle ? (currentFile?.path ?? "欢迎.md") : (overlayLabel ?? "未命名");
 
 	return (
 		<footer className="flex h-7 shrink-0 items-center gap-2 border-t border-border bg-background px-2 text-[11px] text-muted-foreground">
@@ -102,6 +110,14 @@ export function StatusBar({
 					html={previewHtml}
 					extraCss={articleStyle.wechatCss}
 					disabled={previewStatus !== "ready"}
+				/>
+				<ExportMenu
+					source={editorContent.value}
+					sourceName={sourceName}
+					sourceLanguage={editorContent.language}
+					previewHtml={previewHtml}
+					previewCss={articleStyle.previewCss}
+					previewReady={previewStatus === "ready"}
 				/>
 				<DropdownMenu>
 					<DropdownMenuTrigger

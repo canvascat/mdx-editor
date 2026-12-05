@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { embedJson, getPreviewFrameCss, inlineBlobUrls } from "@/lib/preview-html";
 
 type MarkdownPreviewProps = {
 	html: string;
@@ -8,35 +9,6 @@ type MarkdownPreviewProps = {
 };
 
 const PREVIEW_MESSAGE_SOURCE = "mdx-editor-preview";
-
-const PREVIEW_BASE_CSS = `
-	html, body {
-		margin: 0;
-		padding: 0;
-		background: #ffffff;
-		color: #3f3f3f;
-		color-scheme: light;
-	}
-	body {
-		overflow: hidden;
-	}
-	*, *::before, *::after {
-		box-sizing: border-box;
-	}
-	.markdown-preview {
-		max-width: 48rem;
-		margin: 0 auto;
-		padding: 1.25rem 1.5rem;
-		min-height: 100%;
-	}
-	.markdown-preview > *:first-child {
-		margin-top: 0;
-	}
-	img, video, svg {
-		max-width: 100%;
-		height: auto;
-	}
-`;
 
 const PREVIEW_BOOTSTRAP = `
 (() => {
@@ -118,50 +90,6 @@ function isPreviewMessage(data: unknown): data is PreviewMessage {
 	return message.type === "open" && typeof message.href === "string";
 }
 
-function embedJson(value: unknown): string {
-	return JSON.stringify(value).replaceAll("<", "\\u003c");
-}
-
-function blobToDataUrl(blob: Blob): Promise<string> {
-	return new Promise((resolve, reject) => {
-		const reader = new FileReader();
-		reader.onload = () => {
-			if (typeof reader.result === "string") {
-				resolve(reader.result);
-				return;
-			}
-			reject(new Error("Failed to read blob."));
-		};
-		reader.onerror = () => {
-			reject(reader.error ?? new Error("Failed to read blob."));
-		};
-		reader.readAsDataURL(blob);
-	});
-}
-
-async function inlineBlobUrls(html: string): Promise<string> {
-	const urls = [...new Set(html.match(/blob:[^\s"'<>]+/g) ?? [])];
-	if (urls.length === 0) {
-		return html;
-	}
-	const replacements = await Promise.all(
-		urls.map(async (url) => {
-			try {
-				const response = await fetch(url);
-				const dataUrl = await blobToDataUrl(await response.blob());
-				return [url, dataUrl] as const;
-			} catch {
-				return [url, url] as const;
-			}
-		}),
-	);
-	let result = html;
-	for (const [url, dataUrl] of replacements) {
-		result = result.split(url).join(dataUrl);
-	}
-	return result;
-}
-
 async function buildPreviewSrcdoc(html: string, css: string): Promise<string> {
 	const inlined = await inlineBlobUrls(html);
 	const payload = embedJson({ html: inlined, css });
@@ -171,7 +99,7 @@ async function buildPreviewSrcdoc(html: string, css: string): Promise<string> {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<style>${PREVIEW_BASE_CSS}</style>
+<style>${getPreviewFrameCss()}</style>
 <style id="mdx-preview-theme"></style>
 </head>
 <body>
