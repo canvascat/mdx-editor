@@ -8,6 +8,12 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ArticleStyleState } from "@/hooks/use-article-style";
+import {
+	getImageHostStatusLabel,
+	getImageHostStatusTitle,
+	requestOpenImageHostSettings,
+	useImageHost,
+} from "@/hooks/use-image-host";
 import type { Workspace } from "@/hooks/use-workspace";
 import type { EditorDocument } from "@/lib/editor-document";
 import {
@@ -91,6 +97,7 @@ export function StatusBar({
 				<span className={cn("px-1.5 py-0.5", previewStatus === "error" && "text-destructive")}>
 					{previewLabel}
 				</span>
+				<ImageHostStatusButton />
 				<CopyWeChatButton
 					html={previewHtml}
 					extraCss={articleStyle.wechatCss}
@@ -128,5 +135,26 @@ export function StatusBar({
 				</DropdownMenu>
 			</div>
 		</footer>
+	);
+}
+
+function ImageHostStatusButton() {
+	const imageHost = useImageHost();
+	const configured = imageHost.configured;
+
+	return (
+		<button
+			type="button"
+			className={cn(
+				"inline-flex max-w-52 min-w-0 items-center truncate rounded-sm px-1.5 py-0.5 hover:bg-muted hover:text-foreground",
+				!configured && "text-amber-600 dark:text-amber-400",
+			)}
+			title={getImageHostStatusTitle(imageHost)}
+			onClick={() => {
+				requestOpenImageHostSettings();
+			}}
+		>
+			<span className="truncate">{getImageHostStatusLabel(imageHost)}</span>
+		</button>
 	);
 }
