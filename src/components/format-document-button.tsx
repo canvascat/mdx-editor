@@ -1,7 +1,9 @@
 import { AlignLeftIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useShortcuts } from "@/hooks/use-shortcuts";
 import { formatCurrentDocumentAndNotify } from "@/lib/format-document";
+import { formatShortcutLabel } from "@/lib/shortcuts";
 
 type FormatDocumentButtonProps = {
 	disabled?: boolean;
@@ -9,7 +11,8 @@ type FormatDocumentButtonProps = {
 
 export function FormatDocumentButton({ disabled = false }: FormatDocumentButtonProps) {
 	const [pending, setPending] = useState(false);
-	const shortcut = isApplePlatform() ? "Shift+Option+F" : "Shift+Alt+F";
+	const { bindings } = useShortcuts();
+	const shortcut = formatShortcutLabel(bindings.format);
 
 	async function handleFormat() {
 		if (pending || disabled) {
@@ -37,8 +40,4 @@ export function FormatDocumentButton({ disabled = false }: FormatDocumentButtonP
 			{pending ? "正在格式化" : "格式化"}
 		</Button>
 	);
-}
-
-function isApplePlatform(): boolean {
-	return /mac|iphone|ipad|ipod/i.test(navigator.platform) || /mac os/i.test(navigator.userAgent);
 }

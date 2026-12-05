@@ -1,10 +1,18 @@
-import { BoxesIcon, ImageIcon, InfoIcon, PaletteIcon, SwatchBookIcon } from "lucide-react";
+import {
+	BoxesIcon,
+	ImageIcon,
+	InfoIcon,
+	KeyboardIcon,
+	PaletteIcon,
+	SwatchBookIcon,
+} from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SETTINGS_SECTION_LABELS, type SettingsSection } from "@/hooks/use-sidebar-nav";
 import { cn } from "@/lib/utils";
 
 const SECTIONS: { id: SettingsSection; icon: typeof PaletteIcon }[] = [
 	{ id: "appearance", icon: PaletteIcon },
+	{ id: "shortcuts", icon: KeyboardIcon },
 	{ id: "imageHost", icon: ImageIcon },
 	{ id: "themes", icon: SwatchBookIcon },
 	{ id: "components", icon: BoxesIcon },

@@ -16,7 +16,9 @@ import {
 	DropdownMenuShortcut,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useShortcuts } from "@/hooks/use-shortcuts";
 import type { Workspace } from "@/hooks/use-workspace";
+import { formatShortcutLabel } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 
 type WorkspaceSwitcherProps = {
@@ -25,8 +27,9 @@ type WorkspaceSwitcherProps = {
 
 export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
 	const { workspaces, activeWorkspace, capabilities } = workspace;
+	const { bindings } = useShortcuts();
 	const title = activeWorkspace?.name ?? (capabilities.directory ? "未打开文件夹" : "未打开文件");
-	const openShortcut = isApplePlatform() ? "⌘O" : "Ctrl+O";
+	const openShortcut = formatShortcutLabel(bindings.openWorkspace);
 
 	return (
 		<DropdownMenu>
@@ -106,6 +109,9 @@ export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
 					>
 						<FileIcon className="size-3.5" />
 						打开文件...
+						{capabilities.directory ? null : (
+							<DropdownMenuShortcut>{openShortcut}</DropdownMenuShortcut>
+						)}
 					</DropdownMenuItem>
 					{activeWorkspace ? (
 						<DropdownMenuItem
@@ -122,11 +128,4 @@ export function WorkspaceSwitcher({ workspace }: WorkspaceSwitcherProps) {
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);
-}
-
-function isApplePlatform(): boolean {
-	if (typeof navigator === "undefined") {
-		return false;
-	}
-	return /Mac|iPhone|iPad/.test(navigator.platform) || navigator.userAgent.includes("Mac");
 }

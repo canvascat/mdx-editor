@@ -2,12 +2,12 @@ import { useEffect, useRef } from "react";
 import { css } from "@codemirror/lang-css";
 import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
-import { Compartment, EditorState, Prec } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import { Compartment, EditorState } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
 import { useImageHost, type ImageHostSettings } from "@/hooks/use-image-host";
 import { useTypography } from "@/hooks/use-typography";
 import { editorSetup } from "@/lib/editor-setup";
-import { formatCurrentDocumentAndNotify, registerFormatTarget } from "@/lib/format-document";
+import { registerFormatTarget } from "@/lib/format-document";
 import { handleImageDragOver, handleImageDrop, handleImagePaste } from "@/lib/insert-local-images";
 
 const editorTheme = EditorView.theme({
@@ -111,17 +111,6 @@ export function MarkdownEditor({
 				doc: initialValueRef.current,
 				extensions: [
 					editorSetup,
-					Prec.high(
-						keymap.of([
-							{
-								key: "Shift-Alt-f",
-								run: () => {
-									void formatCurrentDocumentAndNotify();
-									return true;
-								},
-							},
-						]),
-					),
 					languageCompartmentRef.current.of(languageExtension(initialLanguageRef.current)),
 					readOnlyCompartmentRef.current.of(readOnlyExtensions(initialReadOnlyRef.current)),
 					wrapCompartmentRef.current.of(initialWrapRef.current ? EditorView.lineWrapping : []),

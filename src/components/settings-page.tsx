@@ -1,6 +1,7 @@
 import { ChevronsUpDownIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
 import { FontPicker } from "@/components/font-picker";
 import { ImageHostSettings } from "@/components/image-host-settings";
+import { ShortcutSettings } from "@/components/shortcut-settings";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -33,12 +34,16 @@ const APPEARANCE_OPTIONS = [
 ] as const;
 
 type SettingsPageProps = {
-	section: Extract<SettingsSection, "appearance" | "about" | "imageHost">;
+	section: Extract<SettingsSection, "appearance" | "about" | "imageHost" | "shortcuts">;
 };
 
 export function SettingsPage({ section }: SettingsPageProps) {
 	if (section === "imageHost") {
 		return <ImageHostSettings />;
+	}
+
+	if (section === "shortcuts") {
+		return <ShortcutSettings />;
 	}
 
 	if (section === "about") {

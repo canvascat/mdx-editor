@@ -6,6 +6,8 @@ import { MarkdownPreview } from "@/components/markdown-preview";
 import { PwaToasts } from "@/components/pwa-toasts";
 import { SettingsPage } from "@/components/settings-page";
 import { StatusBar } from "@/components/status-bar";
+import { useGlobalShortcuts } from "@/hooks/use-global-shortcuts";
+import { formatCurrentDocumentAndNotify } from "@/lib/format-document";
 import { WorkspaceDialogs } from "@/components/workspace-dialogs";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { useArticleStyle } from "@/hooks/use-article-style";
@@ -37,6 +39,21 @@ type PreviewState =
 
 function App() {
 	const workspace = useWorkspace();
+	useGlobalShortcuts({
+		save: () => {
+			void workspace.save();
+		},
+		openWorkspace: () => {
+			if (workspace.capabilities.directory) {
+				void workspace.openFolder();
+			} else {
+				void workspace.openFile();
+			}
+		},
+		format: () => {
+			void formatCurrentDocumentAndNotify();
+		},
+	});
 	const articleStyle = useArticleStyle();
 	const sidebar = useSidebarNav();
 	const { source, setSource, directoryHandle, currentFile } = workspace;
@@ -53,7 +70,8 @@ function App() {
 		inSettings &&
 		(settingsSection === "appearance" ||
 			settingsSection === "about" ||
-			settingsSection === "imageHost");
+			settingsSection === "imageHost" ||
+			settingsSection === "shortcuts");
 	const showThemeTabs = inSettings && settingsSection === "themes";
 	const showComponentTabs = inSettings && settingsSection === "components";
 	const showLibraryTabs = showThemeTabs || showComponentTabs;
@@ -156,7 +174,9 @@ function App() {
 					<div className="min-w-0 flex-1">
 						<SettingsPage
 							section={
-								settingsSection === "about" || settingsSection === "imageHost"
+								settingsSection === "about" ||
+								settingsSection === "imageHost" ||
+								settingsSection === "shortcuts"
 									? settingsSection
 									: "appearance"
 							}
