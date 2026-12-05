@@ -165,11 +165,15 @@ async function requestJson(url: string, init: RequestInit): Promise<unknown> {
 		controller.abort();
 	}, UPLOAD_TIMEOUT_MS);
 	try {
-		const response = await fetch(url, { ...init, signal: controller.signal });
+		const response = await fetch(url, {
+			...init,
+			signal: controller.signal,
+			referrerPolicy: "no-referrer",
+		});
 		const text = await response.text();
 		const payload = parseJson(text);
-		if (!response.ok) {
-			throw new ImageHostError(apiMessage(payload, `上传失败（${response.status}）`));
+		if (!response.ok || isApiFailure(payload)) {
+			throw new ImageHostError(apiMessage(payload, failureFallback(payload, response.status)));
 		}
 		return payload;
 	} catch (error) {
@@ -200,8 +204,47 @@ function parseJson(text: string): unknown {
 }
 
 function apiMessage(payload: unknown, fallback: string): string {
-	const message = firstString(payload, ["error.message", "error", "message", "msg"]);
+	if (isForbiddenError(payload)) {
+		return "图床拒绝了这次上传（错误 103）。这通常是当前网络 IP 或账号被限制，可以换网络或密钥后再试，或改用其他图床。";
+	}
+	const message = firstText(payload, ["error.message", "error", "message", "msg"]);
 	return message || fallback;
+}
+
+function failureFallback(payload: unknown, httpStatus: number): string {
+	const status = getPath(payload, "status_code");
+	if (typeof status === "number" && status >= 400) {
+		return `上传失败（${status}）`;
+	}
+	return `上传失败（${httpStatus}）`;
+}
+
+function isApiFailure(payload: unknown): boolean {
+	const success = getPath(payload, "success");
+	if (success === false || success === 0) {
+		return true;
+	}
+	const status = getPath(payload, "status_code");
+	return typeof status === "number" && status >= 400;
+}
+
+function isForbiddenError(payload: unknown): boolean {
+	const code = getPath(payload, "error.code");
+	if (code === 103 || code === "103") {
+		return true;
+	}
+	const message = firstText(payload, ["error.message", "message"]);
+	return Boolean(message && /forbidden to use this website/i.test(message));
+}
+
+function firstText(payload: unknown, paths: string[]): string | null {
+	for (const path of paths) {
+		const value = getPath(payload, path);
+		if (typeof value === "string" && value.trim()) {
+			return value.trim();
+		}
+	}
+	return null;
 }
 
 function firstString(payload: unknown, paths: string[]): string | null {

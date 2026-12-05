@@ -83,7 +83,10 @@ export function ImageHostSettings() {
 				{host.provider === "imgbb" ? (
 					<CredentialRow
 						title="API Key"
-						description={docsLink("imgbb", "密钥只保存在本机浏览器中。")}
+						description={docsLink(
+							"imgbb",
+							"密钥只保存在本机浏览器中。若出现错误 103，多半是当前网络被 ImgBB 限制，可换网络或改用其他图床。",
+						)}
 						value={host.imgbbKey}
 						onChange={host.setImgbbKey}
 					/>
