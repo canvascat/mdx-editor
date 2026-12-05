@@ -6,6 +6,7 @@ type MarkdownPreviewProps = {
 	html: string;
 	css?: string;
 	error: string | null;
+	onScrollElement?: (element: HTMLElement | null) => void;
 };
 
 const PREVIEW_MESSAGE_SOURCE = "mdx-editor-preview";
@@ -110,7 +111,7 @@ async function buildPreviewSrcdoc(html: string, css: string): Promise<string> {
 </html>`;
 }
 
-export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
+export function MarkdownPreview({ html, css, error, onScrollElement }: MarkdownPreviewProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const contentHeightRef = useRef(0);
@@ -130,6 +131,17 @@ export function MarkdownPreview({ html, css, error }: MarkdownPreviewProps) {
 			cancelled = true;
 		};
 	}, [css, error, html]);
+
+	useLayoutEffect(() => {
+		if (error) {
+			onScrollElement?.(null);
+			return;
+		}
+		onScrollElement?.(containerRef.current);
+		return () => {
+			onScrollElement?.(null);
+		};
+	}, [error, onScrollElement]);
 
 	useLayoutEffect(() => {
 		if (error) {

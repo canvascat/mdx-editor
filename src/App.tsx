@@ -11,6 +11,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { useArticleStyle } from "@/hooks/use-article-style";
 import { OPEN_IMAGE_HOST_SETTINGS_EVENT } from "@/hooks/use-image-host";
 import { useSidebarNav } from "@/hooks/use-sidebar-nav";
+import { useSyncScroll } from "@/hooks/use-sync-scroll";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { BUILTIN_COMPONENT_EXAMPLES } from "@/lib/builtin-component-examples";
 import { compileMarkdown } from "@/lib/compile-markdown";
@@ -44,6 +45,7 @@ function App() {
 	const articlePath = currentFile?.path ?? null;
 	const [syncedArticlePath, setSyncedArticlePath] = useState(articlePath);
 	const objectUrlsRef = useRef<string[]>([]);
+	const syncScroll = useSyncScroll();
 
 	const inSettings = sidebar.page === "settings";
 	const settingsSection = sidebar.settingsSection;
@@ -187,6 +189,7 @@ function App() {
 												value={editorContent.value}
 												language={editorContent.language}
 												readOnly={editorContent.readOnly}
+												onScrollElement={syncScroll.setFirstElement}
 												onChange={(value) => {
 													if (editorDocument.kind === "article") {
 														setSource(value);
@@ -206,6 +209,7 @@ function App() {
 										html={preview.status === "ready" ? preview.html : ""}
 										css={articleStyle.previewCss}
 										error={preview.status === "error" ? preview.message : null}
+										onScrollElement={syncScroll.setSecondElement}
 									/>
 								</ResizablePanel>
 							</ResizablePanelGroup>

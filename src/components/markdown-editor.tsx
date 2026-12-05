@@ -50,6 +50,7 @@ type MarkdownEditorProps = {
 	onChange: (value: string) => void;
 	language?: EditorLanguage;
 	readOnly?: boolean;
+	onScrollElement?: (element: HTMLElement | null) => void;
 };
 
 export function MarkdownEditor({
@@ -57,12 +58,14 @@ export function MarkdownEditor({
 	onChange,
 	language = "markdown",
 	readOnly = false,
+	onScrollElement,
 }: MarkdownEditorProps) {
 	const { codeWordWrap } = useTypography();
 	const imageHost = useImageHost();
 	const parentRef = useRef<HTMLDivElement>(null);
 	const viewRef = useRef<EditorView | null>(null);
 	const onChangeRef = useRef(onChange);
+	const onScrollElementRef = useRef(onScrollElement);
 	const imageHostRef = useRef({
 		enabled: language === "markdown" && !readOnly,
 		settings: imageHostSettings(imageHost),
@@ -80,6 +83,10 @@ export function MarkdownEditor({
 	useEffect(() => {
 		onChangeRef.current = onChange;
 	}, [onChange]);
+
+	useEffect(() => {
+		onScrollElementRef.current = onScrollElement;
+	}, [onScrollElement]);
 
 	useEffect(() => {
 		languageRef.current = language;
@@ -140,6 +147,7 @@ export function MarkdownEditor({
 			parent,
 		});
 		viewRef.current = view;
+		onScrollElementRef.current?.(view.scrollDOM);
 		const unregisterFormat = registerFormatTarget({
 			view,
 			language: () => languageRef.current,
@@ -147,6 +155,7 @@ export function MarkdownEditor({
 		});
 
 		return () => {
+			onScrollElementRef.current?.(null);
 			unregisterFormat();
 			view.destroy();
 			viewRef.current = null;
