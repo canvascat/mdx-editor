@@ -1,12 +1,11 @@
 import { useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
-import { BookOpenIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
-import { SettingsPanel } from "@/components/sidebar/settings-panel";
+import { ArrowLeftIcon, BookOpenIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
+import { SettingsNav } from "@/components/sidebar/settings-nav";
 import { WorkspacePanel } from "@/components/sidebar/workspace-panel";
 import { WorkspaceSwitcher } from "@/components/sidebar/workspace-switcher";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { ArticleStyleState } from "@/hooks/use-article-style";
 import {
 	GUIDE_LABEL,
 	SIDEBAR_COLLAPSED_WIDTH,
@@ -23,11 +22,7 @@ import { cn } from "@/lib/utils";
 type AppSidebarProps = {
 	sidebar: ReturnType<typeof useSidebarNav>;
 	workspace: Workspace;
-	articleStyle: ArticleStyleState;
 	editorDocument: EditorDocument;
-	onOpenTheme: (id: string) => void;
-	onOpenCustomCss: () => void;
-	onOpenComponent: (id: string) => void;
 	onOpenGuide: () => void;
 	onActivateDocument?: () => void;
 };
@@ -35,15 +30,21 @@ type AppSidebarProps = {
 export function AppSidebar({
 	sidebar,
 	workspace,
-	articleStyle,
 	editorDocument,
-	onOpenTheme,
-	onOpenCustomCss,
-	onOpenComponent,
 	onOpenGuide,
 	onActivateDocument,
 }: AppSidebarProps) {
-	const { open, toggle, page, selectPage, width, resizeTo, nudge } = sidebar;
+	const {
+		open,
+		toggle,
+		page,
+		selectPage,
+		settingsSection,
+		selectSettingsSection,
+		width,
+		resizeTo,
+		nudge,
+	} = sidebar;
 	const guideOpen = isGuideOpen(editorDocument);
 	const rootRef = useRef<HTMLElement>(null);
 	const widthStyle = { width: open ? width : SIDEBAR_COLLAPSED_WIDTH };
@@ -115,12 +116,14 @@ export function AppSidebar({
 				) : (
 					<button
 						type="button"
-						className="min-w-0 flex-1 truncate rounded-md px-1 text-left text-xs font-medium hover:bg-sidebar-accent"
+						className="inline-flex min-w-0 flex-1 items-center gap-1 rounded-md px-1 text-left text-xs font-medium hover:bg-sidebar-accent"
 						onClick={() => {
 							selectPage("main");
+							onActivateDocument?.();
 						}}
 					>
-						{SIDEBAR_PAGE_LABELS[page]}
+						<ArrowLeftIcon className="size-3.5 shrink-0" />
+						返回
 					</button>
 				)}
 				<IconButton label="折叠侧边栏" onClick={toggle}>
@@ -129,13 +132,7 @@ export function AppSidebar({
 			</div>
 			{page === "settings" ? (
 				<div className="min-h-0 flex-1">
-					<SettingsPanel
-						articleStyle={articleStyle}
-						editorDocument={editorDocument}
-						onOpenTheme={onOpenTheme}
-						onOpenCustomCss={onOpenCustomCss}
-						onOpenComponent={onOpenComponent}
-					/>
+					<SettingsNav section={settingsSection} onSelect={selectSettingsSection} />
 				</div>
 			) : (
 				<ScrollArea className="min-h-0 flex-1">
@@ -157,6 +154,11 @@ export function AppSidebar({
 					active={page === "settings"}
 					className="ml-auto"
 					onClick={() => {
+						if (page === "settings") {
+							selectPage("main");
+							onActivateDocument?.();
+							return;
+						}
 						selectPage("settings");
 					}}
 				/>

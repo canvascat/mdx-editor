@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
+import { EditorTabs } from "@/components/editor-tabs";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { MarkdownPreview } from "@/components/markdown-preview";
 import { PwaToasts } from "@/components/pwa-toasts";
+import { SettingsPage } from "@/components/settings-page";
 import { StatusBar } from "@/components/status-bar";
 import { WorkspaceDialogs } from "@/components/workspace-dialogs";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { useArticleStyle } from "@/hooks/use-article-style";
 import { useSidebarNav } from "@/hooks/use-sidebar-nav";
 import { useWorkspace } from "@/hooks/use-workspace";
+import { BUILTIN_COMPONENT_EXAMPLES } from "@/lib/builtin-component-examples";
 import { compileMarkdown } from "@/lib/compile-markdown";
 import type { EditorDocument } from "@/lib/editor-document";
 import {
@@ -17,6 +20,12 @@ import {
 	getEditorDocumentLabel,
 	getPreviewSource,
 } from "@/lib/editor-document";
+import {
+	documentFromLibraryTab,
+	getComponentLibraryTabs,
+	getLibraryTabId,
+	getThemeLibraryTabs,
+} from "@/lib/library-tabs";
 import { revokeObjectUrls, rewriteLocalMedia } from "@/lib/rewrite-local-media";
 
 type PreviewState =
@@ -35,9 +44,30 @@ function App() {
 	const [syncedArticlePath, setSyncedArticlePath] = useState(articlePath);
 	const objectUrlsRef = useRef<string[]>([]);
 
+	const inSettings = sidebar.page === "settings";
+	const settingsSection = sidebar.settingsSection;
+	const showSettingsForm =
+		inSettings && (settingsSection === "appearance" || settingsSection === "about");
+	const showThemeTabs = inSettings && settingsSection === "themes";
+	const showComponentTabs = inSettings && settingsSection === "components";
+	const showLibraryTabs = showThemeTabs || showComponentTabs;
+
 	if (syncedArticlePath !== articlePath) {
 		setSyncedArticlePath(articlePath);
 		setEditorDocument({ kind: "article" });
+	} else if (
+		inSettings &&
+		settingsSection === "themes" &&
+		editorDocument.kind !== "theme" &&
+		editorDocument.kind !== "custom-css"
+	) {
+		setEditorDocument({ kind: "theme", id: articleStyle.themeId });
+	} else if (
+		inSettings &&
+		settingsSection === "components" &&
+		editorDocument.kind !== "component"
+	) {
+		setEditorDocument({ kind: "component", id: BUILTIN_COMPONENT_EXAMPLES[0].id });
 	}
 
 	const showArticle = useCallback(() => {
@@ -100,71 +130,76 @@ function App() {
 				<AppSidebar
 					sidebar={sidebar}
 					workspace={workspace}
-					articleStyle={articleStyle}
 					editorDocument={editorDocument}
-					onOpenTheme={(id) => {
-						setEditorDocument({ kind: "theme", id });
-					}}
-					onOpenCustomCss={() => {
-						setEditorDocument({ kind: "custom-css" });
-					}}
-					onOpenComponent={(id) => {
-						setEditorDocument({ kind: "component", id });
-					}}
 					onOpenGuide={() => {
 						setEditorDocument({ kind: "guide" });
 					}}
 					onActivateDocument={showArticle}
 				/>
-				<div className="flex min-h-0 min-w-0 flex-1 flex-col">
-					<div className="min-h-0 flex-1">
-						<ResizablePanelGroup orientation="horizontal" className="h-full">
-							<ResizablePanel defaultSize="50" minSize="20">
-								<div className="flex h-full min-h-0 flex-col">
-									{documentLabel && documentHint ? (
-										<div className="flex h-7 shrink-0 items-center border-b border-border px-3 text-[11px] text-muted-foreground">
-											<span className="font-medium text-foreground">{documentLabel}</span>
-											<span className="mx-1 text-border">·</span>
-											<span>{documentHint}</span>
-										</div>
-									) : null}
-									<div className="min-h-0 flex-1">
-										<MarkdownEditor
-											value={editorContent.value}
-											language={editorContent.language}
-											readOnly={editorContent.readOnly}
-											onChange={(value) => {
-												if (editorDocument.kind === "article") {
-													setSource(value);
-													return;
-												}
-												if (editorDocument.kind === "custom-css") {
-													articleStyle.setCustomCss(value);
-												}
-											}}
-										/>
-									</div>
-								</div>
-							</ResizablePanel>
-							<ResizableHandle withHandle />
-							<ResizablePanel defaultSize="50" minSize="20">
-								<MarkdownPreview
-									html={preview.status === "ready" ? preview.html : ""}
-									css={articleStyle.previewCss}
-									error={preview.status === "error" ? preview.message : null}
-								/>
-							</ResizablePanel>
-						</ResizablePanelGroup>
+				{showSettingsForm ? (
+					<div className="min-w-0 flex-1">
+						<SettingsPage section={settingsSection === "about" ? "about" : "appearance"} />
 					</div>
-					<StatusBar
-						workspace={workspace}
-						articleStyle={articleStyle}
-						previewStatus={preview.status}
-						previewHtml={preview.status === "ready" ? preview.html : ""}
-						editorDocument={editorDocument}
-						onShowArticle={showArticle}
-					/>
-				</div>
+				) : (
+					<div className="flex min-h-0 min-w-0 flex-1 flex-col">
+						<div className="min-h-0 flex-1">
+							<ResizablePanelGroup orientation="horizontal" className="h-full">
+								<ResizablePanel defaultSize="50" minSize="20">
+									<div className="flex h-full min-h-0 flex-col">
+										{showLibraryTabs ? (
+											<EditorTabs
+												label={showThemeTabs ? "文档主题文件" : "组件文件"}
+												items={showThemeTabs ? getThemeLibraryTabs() : getComponentLibraryTabs()}
+												activeId={getLibraryTabId(editorDocument)}
+												onSelect={(tab) => {
+													setEditorDocument(documentFromLibraryTab(tab));
+												}}
+											/>
+										) : documentLabel && documentHint ? (
+											<div className="flex h-7 shrink-0 items-center border-b border-border px-3 text-[11px] text-muted-foreground">
+												<span className="font-medium text-foreground">{documentLabel}</span>
+												<span className="mx-1 text-border">·</span>
+												<span>{documentHint}</span>
+											</div>
+										) : null}
+										<div className="min-h-0 flex-1">
+											<MarkdownEditor
+												value={editorContent.value}
+												language={editorContent.language}
+												readOnly={editorContent.readOnly}
+												onChange={(value) => {
+													if (editorDocument.kind === "article") {
+														setSource(value);
+														return;
+													}
+													if (editorDocument.kind === "custom-css") {
+														articleStyle.setCustomCss(value);
+													}
+												}}
+											/>
+										</div>
+									</div>
+								</ResizablePanel>
+								<ResizableHandle withHandle />
+								<ResizablePanel defaultSize="50" minSize="20">
+									<MarkdownPreview
+										html={preview.status === "ready" ? preview.html : ""}
+										css={articleStyle.previewCss}
+										error={preview.status === "error" ? preview.message : null}
+									/>
+								</ResizablePanel>
+							</ResizablePanelGroup>
+						</div>
+						<StatusBar
+							workspace={workspace}
+							articleStyle={articleStyle}
+							previewStatus={preview.status}
+							previewHtml={preview.status === "ready" ? preview.html : ""}
+							editorDocument={editorDocument}
+							onShowArticle={showArticle}
+						/>
+					</div>
+				)}
 			</div>
 		</div>
 	);

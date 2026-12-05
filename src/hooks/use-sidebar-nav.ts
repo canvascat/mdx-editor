@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
 
 export type SidebarPage = "main" | "settings";
+export type SettingsSection = "appearance" | "themes" | "components" | "about";
 
 const OPEN_KEY = "mdx-editor.sidebar-open";
 const PAGE_KEY = "mdx-editor.sidebar-page";
 const WIDTH_KEY = "mdx-editor.sidebar-width";
+const SECTION_KEY = "mdx-editor.settings-section";
+
+export const SETTINGS_SECTION_LABELS: Record<SettingsSection, string> = {
+	appearance: "外观",
+	themes: "文档主题",
+	components: "组件",
+	about: "关于",
+};
 
 export const SIDEBAR_PAGE_LABELS: Record<SidebarPage, string> = {
 	main: "侧边栏",
@@ -22,6 +31,7 @@ export function useSidebarNav() {
 	const [open, setOpen] = useState(readOpen);
 	const [page, setPage] = useState<SidebarPage>(readPage);
 	const [width, setWidth] = useState(readWidth);
+	const [settingsSection, setSettingsSection] = useState<SettingsSection>(readSettingsSection);
 
 	useEffect(() => {
 		window.localStorage.setItem(OPEN_KEY, open ? "1" : "0");
@@ -35,6 +45,10 @@ export function useSidebarNav() {
 		window.localStorage.setItem(WIDTH_KEY, String(width));
 	}, [width]);
 
+	useEffect(() => {
+		window.localStorage.setItem(SECTION_KEY, settingsSection);
+	}, [settingsSection]);
+
 	function toggle() {
 		setOpen((value) => !value);
 	}
@@ -47,6 +61,12 @@ export function useSidebarNav() {
 			return;
 		}
 		setPage(next);
+		setOpen(true);
+	}
+
+	function selectSettingsSection(next: SettingsSection) {
+		setSettingsSection(next);
+		setPage("settings");
 		setOpen(true);
 	}
 
@@ -69,7 +89,17 @@ export function useSidebarNav() {
 		resizeTo(width + delta);
 	}
 
-	return { open, toggle, page, selectPage, width, resizeTo, nudge };
+	return {
+		open,
+		toggle,
+		page,
+		selectPage,
+		settingsSection,
+		selectSettingsSection,
+		width,
+		resizeTo,
+		nudge,
+	};
 }
 
 export function clampSidebarWidth(value: number): number {
@@ -113,4 +143,21 @@ function readWidth(): number {
 		// Ignore unavailable storage.
 	}
 	return SIDEBAR_DEFAULT_WIDTH;
+}
+
+function readSettingsSection(): SettingsSection {
+	try {
+		const value = window.localStorage.getItem(SECTION_KEY);
+		if (
+			value === "appearance" ||
+			value === "themes" ||
+			value === "components" ||
+			value === "about"
+		) {
+			return value;
+		}
+	} catch {
+		// Ignore unavailable storage.
+	}
+	return "appearance";
 }

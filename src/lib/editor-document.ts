@@ -67,14 +67,6 @@ export function isGuideOpen(document: EditorDocument): boolean {
 	return document.kind === "guide";
 }
 
-export function isEditorDocumentOpen(document: EditorDocument, themeId: string): boolean {
-	return document.kind === "theme" && document.id === themeId;
-}
-
-export function isComponentOpen(document: EditorDocument, componentId: string): boolean {
-	return document.kind === "component" && document.id === componentId;
-}
-
 export function getEditorDocumentContent(
 	document: EditorDocument,
 	article: string,
