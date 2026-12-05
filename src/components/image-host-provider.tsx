@@ -5,6 +5,7 @@ import {
 	isImageHostConfigured,
 	persistImageHost,
 	readStoredImageHost,
+	type GithubUrlStyle,
 	type ImageHostProvider as ImageHostProviderId,
 	type ImageHostSettings,
 } from "@/hooks/use-image-host";
@@ -74,6 +75,36 @@ export function ImageHostProvider({ children }: { children: ReactNode }) {
 		},
 		[update],
 	);
+	const setGithubToken = useCallback(
+		(githubToken: string) => {
+			update({ githubToken });
+		},
+		[update],
+	);
+	const setGithubRepo = useCallback(
+		(githubRepo: string) => {
+			update({ githubRepo });
+		},
+		[update],
+	);
+	const setGithubBranch = useCallback(
+		(githubBranch: string) => {
+			update({ githubBranch });
+		},
+		[update],
+	);
+	const setGithubPath = useCallback(
+		(githubPath: string) => {
+			update({ githubPath });
+		},
+		[update],
+	);
+	const setGithubUrlStyle = useCallback(
+		(githubUrlStyle: GithubUrlStyle) => {
+			update({ githubUrlStyle });
+		},
+		[update],
+	);
 
 	const value = useMemo(
 		() => ({
@@ -86,10 +117,20 @@ export function ImageHostProvider({ children }: { children: ReactNode }) {
 			setCloudinaryCloudName,
 			setCloudinaryUploadPreset,
 			setOpenimgToken,
+			setGithubToken,
+			setGithubRepo,
+			setGithubBranch,
+			setGithubPath,
+			setGithubUrlStyle,
 		}),
 		[
 			setCloudinaryCloudName,
 			setCloudinaryUploadPreset,
+			setGithubBranch,
+			setGithubPath,
+			setGithubRepo,
+			setGithubToken,
+			setGithubUrlStyle,
 			setImgbbKey,
 			setImgurClientId,
 			setOpenimgToken,

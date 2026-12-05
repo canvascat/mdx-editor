@@ -10,7 +10,12 @@ export const IMAGE_HOST_PROVIDERS = [
 	"imgur",
 	"cloudinary",
 	"openimg",
+	"github",
 ] as const;
+
+export const GITHUB_URL_STYLES = ["jsdelivr", "github"] as const;
+
+export type GithubUrlStyle = (typeof GITHUB_URL_STYLES)[number];
 
 export type ImageHostProvider = (typeof IMAGE_HOST_PROVIDERS)[number];
 
@@ -22,6 +27,11 @@ export type ImageHostSettings = {
 	cloudinaryCloudName: string;
 	cloudinaryUploadPreset: string;
 	openimgToken: string;
+	githubToken: string;
+	githubRepo: string;
+	githubBranch: string;
+	githubPath: string;
+	githubUrlStyle: GithubUrlStyle;
 };
 
 export type ImageHostContextValue = ImageHostSettings & {
@@ -33,6 +43,11 @@ export type ImageHostContextValue = ImageHostSettings & {
 	setCloudinaryCloudName: (value: string) => void;
 	setCloudinaryUploadPreset: (value: string) => void;
 	setOpenimgToken: (value: string) => void;
+	setGithubToken: (value: string) => void;
+	setGithubRepo: (value: string) => void;
+	setGithubBranch: (value: string) => void;
+	setGithubPath: (value: string) => void;
+	setGithubUrlStyle: (value: GithubUrlStyle) => void;
 };
 
 export const IMAGE_HOST_PROVIDER_LABELS: Record<ImageHostProvider, string> = {
@@ -42,6 +57,12 @@ export const IMAGE_HOST_PROVIDER_LABELS: Record<ImageHostProvider, string> = {
 	imgur: "Imgur",
 	cloudinary: "Cloudinary",
 	openimg: "Openimg",
+	github: "GitHub",
+};
+
+export const GITHUB_URL_STYLE_LABELS: Record<GithubUrlStyle, string> = {
+	jsdelivr: "jsDelivr",
+	github: "GitHub Raw",
 };
 
 export const DEFAULT_IMAGE_HOST: ImageHostSettings = {
@@ -52,6 +73,11 @@ export const DEFAULT_IMAGE_HOST: ImageHostSettings = {
 	cloudinaryCloudName: "",
 	cloudinaryUploadPreset: "",
 	openimgToken: "",
+	githubToken: "",
+	githubRepo: "",
+	githubBranch: "main",
+	githubPath: "images",
+	githubUrlStyle: "jsdelivr",
 };
 
 export const ImageHostContext = createContext<ImageHostContextValue | null>(null);
@@ -75,6 +101,10 @@ export function isImageHostConfigured(settings: ImageHostSettings): boolean {
 			);
 		case "openimg":
 			return settings.openimgToken.trim().length > 0;
+		case "github":
+			return (
+				settings.githubToken.trim().length > 0 && Boolean(parseGithubRepo(settings.githubRepo))
+			);
 		default:
 			return false;
 	}
@@ -99,6 +129,12 @@ export function readStoredImageHost(): ImageHostSettings {
 			cloudinaryCloudName: readSecret(record.cloudinaryCloudName, 80),
 			cloudinaryUploadPreset: readSecret(record.cloudinaryUploadPreset, 80),
 			openimgToken: readSecret(record.openimgToken),
+			githubToken: readSecret(record.githubToken, 255),
+			githubRepo: readSecret(record.githubRepo, 120),
+			githubBranch: readSecret(record.githubBranch, 80) || "main",
+			githubPath:
+				typeof record.githubPath === "string" ? readSecret(record.githubPath, 200, true) : "images",
+			githubUrlStyle: isGithubUrlStyle(record.githubUrlStyle) ? record.githubUrlStyle : "jsdelivr",
 		};
 	} catch {
 		return DEFAULT_IMAGE_HOST;
@@ -125,12 +161,32 @@ export function useImageHost(): ImageHostContextValue {
 	return value;
 }
 
-function readSecret(value: unknown, max = 200): string {
+export function isGithubUrlStyle(value: unknown): value is GithubUrlStyle {
+	return typeof value === "string" && (GITHUB_URL_STYLES as readonly string[]).includes(value);
+}
+
+export function parseGithubRepo(value: string): { owner: string; repo: string } | null {
+	const trimmed = value
+		.trim()
+		.replace(/^https?:\/\/github\.com\//i, "")
+		.replace(/\.git$/i, "")
+		.replace(/\/+$/, "");
+	const match = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/.exec(trimmed);
+	if (!match) {
+		return null;
+	}
+	return { owner: match[1], repo: match[2] };
+}
+
+function readSecret(value: unknown, max = 200, allowEmpty = false): string {
 	if (typeof value !== "string") {
 		return "";
 	}
 	const trimmed = value.trim();
-	if (!trimmed || trimmed.length > max) {
+	if (trimmed.length > max) {
+		return "";
+	}
+	if (!trimmed && !allowEmpty) {
 		return "";
 	}
 	return trimmed;

@@ -12,8 +12,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { SettingsCard, SettingsRow, SettingsShell } from "@/components/settings-layout";
 import {
+	GITHUB_URL_STYLE_LABELS,
+	GITHUB_URL_STYLES,
 	IMAGE_HOST_PROVIDER_LABELS,
 	IMAGE_HOST_PROVIDERS,
+	isGithubUrlStyle,
 	useImageHost,
 	type ImageHostProvider,
 } from "@/hooks/use-image-host";
@@ -28,6 +31,7 @@ const PROVIDER_DOCS: Partial<Record<ImageHostProvider, { href: string; label: st
 		label: "Cloudinary 未签名上传说明",
 	},
 	openimg: { href: "https://openimg.io/docs", label: "Openimg 文档" },
+	github: { href: "https://github.com/settings/tokens", label: "创建 GitHub Token" },
 };
 
 export function ImageHostSettings() {
@@ -127,6 +131,79 @@ export function ImageHostSettings() {
 						onChange={host.setOpenimgToken}
 					/>
 				) : null}
+				{host.provider === "github" ? (
+					<>
+						<CredentialRow
+							title="Token"
+							description={docsLink(
+								"github",
+								"密钥只保存在本机浏览器中。需要能写入仓库的 Contents 权限。仓库需公开，图片才能在预览和公众号里打开。",
+							)}
+							value={host.githubToken}
+							onChange={host.setGithubToken}
+							maxLength={255}
+						/>
+						<CredentialRow
+							title="仓库"
+							description="填写 owner/repo，也可以粘贴仓库地址。"
+							value={host.githubRepo}
+							onChange={host.setGithubRepo}
+							secret={false}
+							placeholder="owner/repo"
+						/>
+						<CredentialRow
+							title="分支"
+							value={host.githubBranch}
+							onChange={host.setGithubBranch}
+							secret={false}
+							placeholder="main"
+							maxLength={80}
+						/>
+						<CredentialRow
+							title="目录"
+							description="图片会上传到该目录下，并自动加上时间戳以免重名。留空则放到仓库根目录。"
+							value={host.githubPath}
+							onChange={host.setGithubPath}
+							secret={false}
+							placeholder="images"
+						/>
+						<SettingsRow
+							title="链接格式"
+							description="jsDelivr 在国内通常更快；也可以使用 GitHub 的原始地址。"
+							control={
+								<DropdownMenu>
+									<DropdownMenuTrigger
+										render={
+											<button
+												type="button"
+												className="inline-flex h-8 max-w-52 items-center gap-1 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted"
+											/>
+										}
+									>
+										<span className="truncate">{GITHUB_URL_STYLE_LABELS[host.githubUrlStyle]}</span>
+										<ChevronsUpDownIcon className="size-3 shrink-0 opacity-70" />
+									</DropdownMenuTrigger>
+									<DropdownMenuContent align="end" sideOffset={6} className="w-36 min-w-36">
+										<DropdownMenuRadioGroup
+											value={host.githubUrlStyle}
+											onValueChange={(next) => {
+												if (isGithubUrlStyle(next)) {
+													host.setGithubUrlStyle(next);
+												}
+											}}
+										>
+											{GITHUB_URL_STYLES.map((style) => (
+												<DropdownMenuRadioItem key={style} value={style} className="text-xs">
+													{GITHUB_URL_STYLE_LABELS[style]}
+												</DropdownMenuRadioItem>
+											))}
+										</DropdownMenuRadioGroup>
+									</DropdownMenuContent>
+								</DropdownMenu>
+							}
+						/>
+					</>
+				) : null}
 				{host.provider !== "none" ? (
 					<SettingsRow
 						title="测试上传"
@@ -157,12 +234,16 @@ function CredentialRow({
 	value,
 	onChange,
 	secret = true,
+	placeholder,
+	maxLength = 200,
 }: {
 	title: string;
 	description?: ReactNode;
 	value: string;
 	onChange: (value: string) => void;
 	secret?: boolean;
+	placeholder?: string;
+	maxLength?: number;
 }) {
 	return (
 		<SettingsRow
@@ -172,9 +253,10 @@ function CredentialRow({
 				<Input
 					type={secret ? "password" : "text"}
 					value={value}
+					placeholder={placeholder}
 					autoComplete="off"
 					spellCheck={false}
-					maxLength={200}
+					maxLength={maxLength}
 					className="h-8 w-52"
 					onChange={(event) => {
 						onChange(event.target.value);

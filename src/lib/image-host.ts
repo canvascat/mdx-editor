@@ -1,5 +1,10 @@
 import { isImageFileName } from "@/lib/file-system";
-import { isImageHostConfigured, type ImageHostSettings } from "@/hooks/use-image-host";
+import {
+	isImageHostConfigured,
+	parseGithubRepo,
+	type GithubUrlStyle,
+	type ImageHostSettings,
+} from "@/hooks/use-image-host";
 
 const UPLOAD_TIMEOUT_MS = 30_000;
 
@@ -66,6 +71,8 @@ export async function uploadImage(file: File, settings: ImageHostSettings): Prom
 			);
 		case "openimg":
 			return uploadToOpenimg(file, settings.openimgToken);
+		case "github":
+			return uploadToGithub(file, settings);
 		default:
 			throw new ImageHostError("请先配置图床");
 	}
@@ -157,6 +164,110 @@ async function uploadToOpenimg(file: File, token: string): Promise<string> {
 		throw new ImageHostError(apiMessage(payload, "Openimg 上传失败"));
 	}
 	return url;
+}
+
+async function uploadToGithub(file: File, settings: ImageHostSettings): Promise<string> {
+	const repo = parseGithubRepo(settings.githubRepo);
+	if (!repo) {
+		throw new ImageHostError("请填写 owner/repo 格式的仓库名");
+	}
+	const branch = settings.githubBranch.trim() || "main";
+	const path = githubObjectPath(settings.githubPath, file.name);
+	const content = await fileToBase64(file);
+	const endpoint = `https://api.github.com/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}/contents/${encodePathSegments(path)}`;
+	try {
+		const payload = await requestJson(endpoint, {
+			method: "PUT",
+			headers: {
+				Accept: "application/vnd.github+json",
+				Authorization: bearer(settings.githubToken),
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				message: `upload ${path} from mdx-editor`,
+				content,
+				branch,
+			}),
+		});
+		return githubPublicUrl(repo.owner, repo.repo, branch, path, settings.githubUrlStyle, payload);
+	} catch (error) {
+		throw mapGithubError(error);
+	}
+}
+
+function githubPublicUrl(
+	owner: string,
+	repo: string,
+	branch: string,
+	path: string,
+	style: GithubUrlStyle,
+	payload: unknown,
+): string {
+	const encodedPath = encodePathSegments(path);
+	if (style === "github") {
+		const downloadUrl = firstString(payload, ["content.download_url"]);
+		if (downloadUrl) {
+			return downloadUrl;
+		}
+		return `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(branch)}/${encodedPath}`;
+	}
+	return `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${encodeURIComponent(branch)}/${encodedPath}`;
+}
+
+function githubObjectPath(directory: string, fileName: string): string {
+	const folder = directory.trim().replace(/^\/+|\/+$/g, "");
+	const unique = `${timestampPrefix()}-${sanitizeFileName(fileName)}`;
+	return folder ? `${folder}/${unique}` : unique;
+}
+
+function sanitizeFileName(name: string): string {
+	const trimmed = name.trim() || "image.png";
+	const cleaned = trimmed.replace(/[/\\?%*:|"<>]/g, "-").replace(/\s+/g, "-");
+	return cleaned || "image.png";
+}
+
+function timestampPrefix(): string {
+	const now = new Date();
+	const pad = (value: number) => String(value).padStart(2, "0");
+	const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+	const time = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+	const random = Math.random().toString(36).slice(2, 6);
+	return `${date}-${time}-${random}`;
+}
+
+function encodePathSegments(path: string): string {
+	return path
+		.split("/")
+		.filter(Boolean)
+		.map((segment) => encodeURIComponent(segment))
+		.join("/");
+}
+
+async function fileToBase64(file: File): Promise<string> {
+	const bytes = new Uint8Array(await file.arrayBuffer());
+	let binary = "";
+	const chunk = 0x8000;
+	for (let index = 0; index < bytes.length; index += chunk) {
+		binary += String.fromCharCode(...bytes.subarray(index, index + chunk));
+	}
+	return btoa(binary);
+}
+
+function mapGithubError(error: unknown): ImageHostError {
+	if (!(error instanceof ImageHostError)) {
+		return new ImageHostError(error instanceof Error ? error.message : "GitHub 上传失败");
+	}
+	const message = error.message;
+	if (/bad credentials/i.test(message)) {
+		return new ImageHostError("GitHub Token 无效或已过期");
+	}
+	if (/not found/i.test(message)) {
+		return new ImageHostError("找不到仓库，或 Token 没有写入权限");
+	}
+	if (/resource not accessible by (personal access token|integration)/i.test(message)) {
+		return new ImageHostError("Token 权限不足，需要能写入该仓库的 Contents 权限");
+	}
+	return error;
 }
 
 async function requestJson(url: string, init: RequestInit): Promise<unknown> {

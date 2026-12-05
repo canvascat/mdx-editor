@@ -175,5 +175,10 @@ function imageHostSettings(host: ImageHostSettings): ImageHostSettings {
 		cloudinaryCloudName: host.cloudinaryCloudName,
 		cloudinaryUploadPreset: host.cloudinaryUploadPreset,
 		openimgToken: host.openimgToken,
+		githubToken: host.githubToken,
+		githubRepo: host.githubRepo,
+		githubBranch: host.githubBranch,
+		githubPath: host.githubPath,
+		githubUrlStyle: host.githubUrlStyle,
 	};
 }
