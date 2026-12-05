@@ -10,8 +10,9 @@
 		"releaseName": "v${version}",
 		"autoGenerate": false
 	},
-	"npm": {
-		"publish": false
+	"npm": false,
+	"hooks": {
+		"after:bump": "pnpm version ${version} --no-git-tag-version"
 	},
 	"plugins": {
 		"@release-it/conventional-changelog": {
