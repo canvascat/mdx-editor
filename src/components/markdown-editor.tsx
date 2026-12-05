@@ -4,12 +4,13 @@ import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { useTypography } from "@/hooks/use-typography";
 import { editorSetup } from "@/lib/editor-setup";
 
 const editorTheme = EditorView.theme({
 	"&": {
 		height: "100%",
-		fontSize: "14px",
+		fontSize: "var(--app-code-font-size, 14px)",
 		backgroundColor: "var(--background)",
 		color: "var(--foreground)",
 	},
@@ -18,7 +19,7 @@ const editorTheme = EditorView.theme({
 	},
 	".cm-scroller": {
 		overflow: "auto",
-		fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+		fontFamily: "var(--app-code-font, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)",
 	},
 	".cm-gutters": {
 		backgroundColor: "var(--background)",
@@ -54,14 +55,17 @@ export function MarkdownEditor({
 	language = "markdown",
 	readOnly = false,
 }: MarkdownEditorProps) {
+	const { codeWordWrap } = useTypography();
 	const parentRef = useRef<HTMLDivElement>(null);
 	const viewRef = useRef<EditorView | null>(null);
 	const onChangeRef = useRef(onChange);
 	const initialValueRef = useRef(value);
 	const languageCompartmentRef = useRef(new Compartment());
 	const readOnlyCompartmentRef = useRef(new Compartment());
+	const wrapCompartmentRef = useRef(new Compartment());
 	const initialLanguageRef = useRef(language);
 	const initialReadOnlyRef = useRef(readOnly);
+	const initialWrapRef = useRef(codeWordWrap);
 
 	useEffect(() => {
 		onChangeRef.current = onChange;
@@ -80,8 +84,8 @@ export function MarkdownEditor({
 					editorSetup,
 					languageCompartmentRef.current.of(languageExtension(initialLanguageRef.current)),
 					readOnlyCompartmentRef.current.of(readOnlyExtensions(initialReadOnlyRef.current)),
+					wrapCompartmentRef.current.of(initialWrapRef.current ? EditorView.lineWrapping : []),
 					editorTheme,
-					EditorView.lineWrapping,
 					EditorView.updateListener.of((update) => {
 						if (update.docChanged) {
 							onChangeRef.current(update.state.doc.toString());
@@ -108,9 +112,10 @@ export function MarkdownEditor({
 			effects: [
 				languageCompartmentRef.current.reconfigure(languageExtension(language)),
 				readOnlyCompartmentRef.current.reconfigure(readOnlyExtensions(readOnly)),
+				wrapCompartmentRef.current.reconfigure(codeWordWrap ? EditorView.lineWrapping : []),
 			],
 		});
-	}, [language, readOnly]);
+	}, [codeWordWrap, language, readOnly]);
 
 	useEffect(() => {
 		const view = viewRef.current;

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { ChevronsUpDownIcon } from "lucide-react";
+import { ChevronsUpDownIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
+import { FontPicker } from "@/components/font-picker";
+import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -8,8 +10,16 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/hooks/use-theme";
 import type { SettingsSection } from "@/hooks/use-sidebar-nav";
+import {
+	DEFAULT_CODE_FONT_SIZE,
+	DEFAULT_CODE_FONT_STACK,
+	MAX_CODE_FONT_SIZE,
+	MIN_CODE_FONT_SIZE,
+	useTypography,
+} from "@/hooks/use-typography";
 
 const APPEARANCE_OPTIONS = [
 	{ id: "system", label: "跟随系统" },
@@ -40,6 +50,11 @@ export function SettingsPage({ section }: SettingsPageProps) {
 			<SettingsCard>
 				<AppearanceThemeRow />
 			</SettingsCard>
+			<SettingsGroup title="排版">
+				<SettingsCard>
+					<TypographySection />
+				</SettingsCard>
+			</SettingsGroup>
 		</SettingsShell>
 	);
 }
@@ -70,9 +85,9 @@ function AppearanceThemeRow() {
 					<DropdownMenuContent align="end" sideOffset={6} className="w-36 min-w-36">
 						<DropdownMenuRadioGroup
 							value={current}
-							onValueChange={(value) => {
-								if (value === "system" || value === "light" || value === "dark") {
-									setTheme(value);
+							onValueChange={(next) => {
+								if (next === "system" || next === "light" || next === "dark") {
+									setTheme(next);
 								}
 							}}
 						>
@@ -89,6 +104,94 @@ function AppearanceThemeRow() {
 	);
 }
 
+function TypographySection() {
+	const typography = useTypography();
+	const codeIsDefault =
+		typography.codeFont === null && typography.codeFontSize === DEFAULT_CODE_FONT_SIZE;
+
+	return (
+		<>
+			<SettingsRow
+				title="用户界面"
+				control={
+					<FontPicker
+						value={typography.uiFont}
+						onChange={typography.setUiFont}
+						defaultPreviewFamily="Geist Variable"
+					/>
+				}
+			/>
+			<SettingsRow
+				title="代码"
+				control={
+					<div className="flex items-center gap-0.5">
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							aria-label="重置代码字体"
+							disabled={codeIsDefault}
+							onClick={typography.resetCodeTypography}
+						>
+							<RotateCcwIcon />
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							aria-label="减小代码字号"
+							disabled={typography.codeFontSize <= MIN_CODE_FONT_SIZE}
+							onClick={() => {
+								typography.setCodeFontSize(typography.codeFontSize - 1);
+							}}
+						>
+							<MinusIcon />
+						</Button>
+						<span className="w-5 text-center text-xs tabular-nums">{typography.codeFontSize}</span>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-xs"
+							aria-label="增大代码字号"
+							disabled={typography.codeFontSize >= MAX_CODE_FONT_SIZE}
+							onClick={() => {
+								typography.setCodeFontSize(typography.codeFontSize + 1);
+							}}
+						>
+							<PlusIcon />
+						</Button>
+						<FontPicker
+							value={typography.codeFont}
+							onChange={typography.setCodeFont}
+							defaultPreviewFamily={DEFAULT_CODE_FONT_STACK}
+						/>
+					</div>
+				}
+			/>
+			<SettingsRow
+				title="代码块中自动换行"
+				control={
+					<Switch
+						checked={typography.codeWordWrap}
+						onCheckedChange={typography.setCodeWordWrap}
+						aria-label="代码块中自动换行"
+					/>
+				}
+			/>
+			<SettingsRow
+				title="字体平滑"
+				control={
+					<Switch
+						checked={typography.fontSmoothing}
+						onCheckedChange={typography.setFontSmoothing}
+						aria-label="字体平滑"
+					/>
+				}
+			/>
+		</>
+	);
+}
+
 function SettingsShell({ title, children }: { title: string; children: ReactNode }) {
 	return (
 		<ScrollArea className="h-full bg-muted/30">
@@ -100,9 +203,20 @@ function SettingsShell({ title, children }: { title: string; children: ReactNode
 	);
 }
 
+function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
+	return (
+		<section className="flex flex-col gap-2">
+			<h2 className="px-1 text-xs text-muted-foreground">{title}</h2>
+			{children}
+		</section>
+	);
+}
+
 function SettingsCard({ children }: { children: ReactNode }) {
 	return (
-		<div className="overflow-hidden rounded-xl border border-border/60 bg-card">{children}</div>
+		<div className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60 bg-card">
+			{children}
+		</div>
 	);
 }
 
@@ -112,14 +226,16 @@ function SettingsRow({
 	control,
 }: {
 	title: string;
-	description: string;
+	description?: string;
 	control: ReactNode;
 }) {
 	return (
 		<div className="flex items-center gap-4 px-4 py-3">
 			<div className="min-w-0 flex-1">
 				<div className="text-sm font-medium">{title}</div>
-				<p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+				{description ? (
+					<p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+				) : null}
 			</div>
 			<div className="shrink-0">{control}</div>
 		</div>

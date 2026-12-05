@@ -34,6 +34,39 @@
 				root.style.colorScheme = theme;
 			})();
 		</script>
+		<script>
+			(() => {
+				try {
+					const raw = localStorage.getItem("mdx-editor.typography");
+					if (!raw) {
+						return;
+					}
+					const value = JSON.parse(raw);
+					const root = document.documentElement;
+					const quote = (name) => `"${String(name).replaceAll('"', '\\"')}"`;
+					if (typeof value.uiFont === "string" && value.uiFont.trim()) {
+						const stack = `${quote(value.uiFont.trim())}, "Geist Variable", sans-serif`;
+						root.style.setProperty("--app-ui-font", stack);
+						root.style.setProperty("--font-sans", stack);
+					}
+					if (typeof value.codeFont === "string" && value.codeFont.trim()) {
+						root.style.setProperty(
+							"--app-code-font",
+							`${quote(value.codeFont.trim())}, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`,
+						);
+					}
+					if (typeof value.codeFontSize === "number" && Number.isFinite(value.codeFontSize)) {
+						const size = Math.min(24, Math.max(10, Math.round(value.codeFontSize)));
+						root.style.setProperty("--app-code-font-size", `${size}px`);
+					}
+					if (value.fontSmoothing === false) {
+						root.setAttribute("data-font-smoothing", "off");
+					}
+				} catch {
+					// Private mode, disabled storage, or invalid JSON can throw.
+				}
+			})();
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
