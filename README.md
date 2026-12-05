@@ -13,6 +13,8 @@
 
 ## 开发
 
+日常开发在 `dev` 分支进行。发布版本时才会把改动合并到 `main`，并部署到线上环境。
+
 ```bash
 pnpm dev
 ```
@@ -24,9 +26,32 @@ pnpm preview
 
 PWA 和服务 Worker 请用 `pnpm build && pnpm preview` 验证；开发服务器默认不注册 Service Worker。
 
+## 分支与发布
+
+- 开发在 `dev` 分支
+- 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)：`主版本.次版本.补丁`（例如 `0.1.0`）
+- 提交信息建议使用 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/)，例如 `feat: 添加图床设置`、`fix: 修复 ImgBB 错误提示`，这样发布时能自动生成更新说明
+- 发布记录写在 [CHANGELOG.md](./CHANGELOG.md)
+
+发布新版本时，先确认当前在 `dev` 且工作区干净，然后执行：
+
+```bash
+pnpm release
+```
+
+也可以指定版本级别：`pnpm release -- patch`、`pnpm release -- minor` 或 `pnpm release -- major`。
+
+该命令会更新版本号、生成 changelog、提交并打上 `v*` 标签，同时创建 GitHub Release。推送标签后，GitHub Pages 才会更新线上环境。发布完成后，把 `dev` 合并到 `main`，让主分支与已发布版本保持一致：
+
+```bash
+git checkout main
+git merge --ff-only dev
+git push origin main
+```
+
 ## 在线预览
 
-推送到 `main` 后会自动部署到 GitHub Pages：<https://canvascat.github.io/mdx-editor/>
+正式发布版本（推送 `v*` 标签）后会部署到 GitHub Pages：<https://canvascat.github.io/mdx-editor/>
 
 GitHub Pages 不能设置自定义响应头。部署后的页面会通过 `coi-serviceworker` 补上 `Cross-Origin-Opener-Policy` 和 `Cross-Origin-Embedder-Policy`，以便 Sätteri 使用 `SharedArrayBuffer`。首次打开可能会自动刷新一次。
 
