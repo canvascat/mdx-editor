@@ -23,7 +23,7 @@
 
 ## 开发
 
-基于 [Vite+](https://viteplus.dev/) + React + TypeScript，UI 使用 [shadcn/ui](https://ui.shadcn.com/)（Nova），包管理器为 pnpm。日常开发在 `dev` 分支。
+基于 [Vite+](https://viteplus.dev/) + React + TypeScript，UI 使用 [shadcn/ui](https://ui.shadcn.com/)（Nova），包管理器为 pnpm。日常开发在 `dev` 分支。更新说明见 [CHANGELOG.md](./CHANGELOG.md)。仓库约定、提交格式和发布流程见 [AGENTS.md](./AGENTS.md)。
 
 ```bash
 pnpm dev
@@ -36,18 +36,6 @@ pnpm preview
 
 PWA 和服务 Worker 请用 `pnpm build && pnpm preview` 验证；开发服务器默认不注册 Service Worker。
 
-## 发布
-
-版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。提交信息使用 `:gitmoji: type(scope): 描述`，例如 `:sparkles: feat(image-host): 添加图床设置`、`:bug: fix(image-host): 修复 ImgBB 错误提示`。gitmoji 见 [gitmoji.dev](https://gitmoji.dev/)，type 与 [Conventional Commits](https://www.conventionalcommits.org/zh-hans/) 一致。更新说明见 [CHANGELOG.md](./CHANGELOG.md)。
-
-在 `dev` 且工作区干净时执行 `pnpm release`（也可以是 `pnpm release -- patch`、`minor` 或 `major`）。该命令会更新版本号、生成 changelog、提交并打上 `v*` 标签，同时创建 GitHub Release。推送标签后，GitHub Pages 才会更新线上环境。发布完成后，把 `dev` 快进合并到 `main`：
-
-```bash
-git checkout main
-git merge --ff-only dev
-git push origin main
-```
-
 ## 使用
 
 在桌面版 Chrome 或 Edge 中，点侧边栏左上角打开本地工作区。文件夹工作区支持新建、重命名和删除；编辑后约 0.8 秒自动保存，也可以用保存快捷键立即写入。刷新后如需重新授权，在工作区列表里再点一次即可。相对路径图片会从当前文件夹工作区解析。
@@ -58,14 +46,7 @@ git push origin main
 
 ## 限制
 
-Sätteri 依赖 `SharedArrayBuffer`，需要这两个响应头：
-
-```
-Cross-Origin-Opener-Policy: same-origin
-Cross-Origin-Embedder-Policy: require-corp
-```
-
-`pnpm dev` 和 `pnpm preview` 已经配好。GitHub Pages 不能自定义响应头，部署后会通过 `coi-serviceworker` 补上；首次打开可能会自动刷新一次。
+Sätteri 依赖 `SharedArrayBuffer`。GitHub Pages 不能自定义响应头，部署后的页面会通过 `coi-serviceworker` 补上所需策略；首次打开可能会自动刷新一次。
 
 预览会求值 MDX 中的表达式。暂不支持 `import` 自定义文件或 npm 包；遇到未注册的组件时，预览会报错。
 
