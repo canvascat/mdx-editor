@@ -8,7 +8,6 @@ type SidebarNameItemProps = {
 	selected?: boolean;
 	disabled?: boolean;
 	icon?: ReactNode;
-	action?: ReactNode;
 	onClick: () => void;
 };
 
@@ -18,7 +17,6 @@ export function SidebarNameItem({
 	selected,
 	disabled,
 	icon,
-	action,
 	onClick,
 }: SidebarNameItemProps) {
 	const button = (
@@ -49,14 +47,5 @@ export function SidebarNameItem({
 		button
 	);
 
-	if (!action) {
-		return labeled;
-	}
-
-	return (
-		<div className="group flex min-w-0 items-center">
-			{labeled}
-			{action}
-		</div>
-	);
+	return labeled;
 }

@@ -19,7 +19,6 @@ type SettingsPanelProps = {
 	onOpenTheme: (id: string) => void;
 	onOpenCustomCss: () => void;
 	onOpenComponent: (id: string) => void;
-	onInsertComponent: (snippet: string) => void;
 };
 
 export function SettingsPanel({
@@ -28,7 +27,6 @@ export function SettingsPanel({
 	onOpenTheme,
 	onOpenCustomCss,
 	onOpenComponent,
-	onInsertComponent,
 }: SettingsPanelProps) {
 	const { theme, setTheme } = useTheme();
 	const current = theme ?? "system";
@@ -79,14 +77,10 @@ export function SettingsPanel({
 				<section className="space-y-1.5">
 					<h3 className="text-xs font-medium">组件</h3>
 					<p className="text-[11px] text-muted-foreground">
-						点名称可预览示例。把鼠标移到名称上可以看到说明，点右侧加号插入到正文。
+						点名称可预览示例。把鼠标移到名称上可以看到说明。
 					</p>
 					<div className="-mx-2">
-						<ComponentsPanel
-							editorDocument={editorDocument}
-							onOpen={onOpenComponent}
-							onInsert={onInsertComponent}
-						/>
+						<ComponentsPanel editorDocument={editorDocument} onOpen={onOpenComponent} />
 					</div>
 				</section>
 				<section className="space-y-1.5">

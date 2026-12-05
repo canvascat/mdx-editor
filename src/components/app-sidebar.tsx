@@ -29,7 +29,6 @@ type AppSidebarProps = {
 	onOpenCustomCss: () => void;
 	onOpenComponent: (id: string) => void;
 	onOpenGuide: () => void;
-	onInsertComponent: (snippet: string) => void;
 	onActivateDocument?: () => void;
 };
 
@@ -42,7 +41,6 @@ export function AppSidebar({
 	onOpenCustomCss,
 	onOpenComponent,
 	onOpenGuide,
-	onInsertComponent,
 	onActivateDocument,
 }: AppSidebarProps) {
 	const { open, toggle, page, selectPage, width, resizeTo, nudge } = sidebar;
@@ -137,7 +135,6 @@ export function AppSidebar({
 						onOpenTheme={onOpenTheme}
 						onOpenCustomCss={onOpenCustomCss}
 						onOpenComponent={onOpenComponent}
-						onInsertComponent={onInsertComponent}
 					/>
 				</div>
 			) : (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
-import { MarkdownEditor, type MarkdownEditorHandle } from "@/components/markdown-editor";
+import { MarkdownEditor } from "@/components/markdown-editor";
 import { MarkdownPreview } from "@/components/markdown-preview";
 import { PwaToasts } from "@/components/pwa-toasts";
 import { StatusBar } from "@/components/status-bar";
@@ -28,8 +28,6 @@ function App() {
 	const workspace = useWorkspace();
 	const articleStyle = useArticleStyle();
 	const sidebar = useSidebarNav();
-	const editorRef = useRef<MarkdownEditorHandle>(null);
-	const pendingSnippetRef = useRef<string | null>(null);
 	const { source, setSource, directoryHandle, currentFile } = workspace;
 	const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
 	const [editorDocument, setEditorDocument] = useState<EditorDocument>({ kind: "article" });
@@ -45,15 +43,6 @@ function App() {
 	const showArticle = useCallback(() => {
 		setEditorDocument({ kind: "article" });
 	}, []);
-
-	useEffect(() => {
-		if (editorDocument.kind !== "article" || pendingSnippetRef.current === null) {
-			return;
-		}
-		const snippet = pendingSnippetRef.current;
-		pendingSnippetRef.current = null;
-		editorRef.current?.insertSnippet(snippet);
-	}, [editorDocument]);
 
 	const previewSource = getPreviewSource(editorDocument, source);
 	const fromWorkspace = editorDocument.kind !== "component" && editorDocument.kind !== "guide";
@@ -125,14 +114,6 @@ function App() {
 					onOpenGuide={() => {
 						setEditorDocument({ kind: "guide" });
 					}}
-					onInsertComponent={(snippet) => {
-						if (editorDocument.kind !== "article") {
-							pendingSnippetRef.current = snippet;
-							setEditorDocument({ kind: "article" });
-							return;
-						}
-						editorRef.current?.insertSnippet(snippet);
-					}}
 					onActivateDocument={showArticle}
 				/>
 				<div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -149,7 +130,6 @@ function App() {
 									) : null}
 									<div className="min-h-0 flex-1">
 										<MarkdownEditor
-											ref={editorRef}
 											value={editorContent.value}
 											language={editorContent.language}
 											readOnly={editorContent.readOnly}
