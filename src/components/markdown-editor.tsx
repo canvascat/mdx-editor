@@ -2,11 +2,12 @@ import { useEffect, useRef } from "react";
 import { css } from "@codemirror/lang-css";
 import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
-import { Compartment, EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
+import { EditorView, keymap } from "@codemirror/view";
 import { useImageHost, type ImageHostSettings } from "@/hooks/use-image-host";
 import { useTypography } from "@/hooks/use-typography";
 import { editorSetup } from "@/lib/editor-setup";
+import { formatCurrentDocumentAndNotify, registerFormatTarget } from "@/lib/format-document";
 import { handleImageDragOver, handleImageDrop, handleImagePaste } from "@/lib/insert-local-images";
 
 const editorTheme = EditorView.theme({
@@ -73,10 +74,17 @@ export function MarkdownEditor({
 	const initialLanguageRef = useRef(language);
 	const initialReadOnlyRef = useRef(readOnly);
 	const initialWrapRef = useRef(codeWordWrap);
+	const languageRef = useRef(language);
+	const readOnlyRef = useRef(readOnly);
 
 	useEffect(() => {
 		onChangeRef.current = onChange;
 	}, [onChange]);
+
+	useEffect(() => {
+		languageRef.current = language;
+		readOnlyRef.current = readOnly;
+	}, [language, readOnly]);
 
 	useEffect(() => {
 		imageHostRef.current = {
@@ -96,6 +104,17 @@ export function MarkdownEditor({
 				doc: initialValueRef.current,
 				extensions: [
 					editorSetup,
+					Prec.high(
+						keymap.of([
+							{
+								key: "Shift-Alt-f",
+								run: () => {
+									void formatCurrentDocumentAndNotify();
+									return true;
+								},
+							},
+						]),
+					),
 					languageCompartmentRef.current.of(languageExtension(initialLanguageRef.current)),
 					readOnlyCompartmentRef.current.of(readOnlyExtensions(initialReadOnlyRef.current)),
 					wrapCompartmentRef.current.of(initialWrapRef.current ? EditorView.lineWrapping : []),
@@ -121,8 +140,14 @@ export function MarkdownEditor({
 			parent,
 		});
 		viewRef.current = view;
+		const unregisterFormat = registerFormatTarget({
+			view,
+			language: () => languageRef.current,
+			readOnly: () => readOnlyRef.current,
+		});
 
 		return () => {
+			unregisterFormat();
 			view.destroy();
 			viewRef.current = null;
 		};

@@ -1,6 +1,7 @@
 import { ChevronsUpDownIcon } from "lucide-react";
 import { CopyWeChatButton } from "@/components/copy-wechat-button";
 import { ExportMenu } from "@/components/export-menu";
+import { FormatDocumentButton } from "@/components/format-document-button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -119,6 +120,7 @@ export function StatusBar({
 					previewCss={articleStyle.previewCss}
 					previewReady={previewStatus === "ready"}
 				/>
+				<FormatDocumentButton disabled={editorContent.readOnly} />
 				<DropdownMenu>
 					<DropdownMenuTrigger
 						render={
