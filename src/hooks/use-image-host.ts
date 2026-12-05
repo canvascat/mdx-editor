@@ -163,25 +163,8 @@ export function requestOpenImageHostSettings(): void {
 	window.dispatchEvent(new Event(OPEN_IMAGE_HOST_SETTINGS_EVENT));
 }
 
-export function getImageHostStatusLabel(
-	settings: ImageHostSettings & { configured: boolean },
-): string {
-	const name = IMAGE_HOST_PROVIDER_SHORT_LABELS[settings.provider];
-	if (settings.provider === "none") {
-		return "图床：未配置";
-	}
-	if (!settings.configured) {
-		return `图床：${name} · 未完成配置`;
-	}
-	if (settings.provider === "github") {
-		const parsed = parseGithubRepo(settings.githubRepo);
-		const repo = parsed ? `${parsed.owner}/${parsed.repo}` : settings.githubRepo.trim();
-		return `图床：GitHub · ${repo}`;
-	}
-	if (settings.provider === "cloudinary") {
-		return `图床：Cloudinary · ${settings.cloudinaryCloudName.trim()}`;
-	}
-	return `图床：${name}`;
+export function getImageHostStatusLabel(settings: ImageHostSettings): string {
+	return `图床：${IMAGE_HOST_PROVIDER_SHORT_LABELS[settings.provider]}`;
 }
 
 export function getImageHostStatusTitle(
@@ -193,17 +176,6 @@ export function getImageHostStatusTitle(
 	const name = IMAGE_HOST_PROVIDER_LABELS[settings.provider];
 	if (!settings.configured) {
 		return `${name} 尚未完成配置。点击打开设置。`;
-	}
-	if (settings.provider === "github") {
-		const parsed = parseGithubRepo(settings.githubRepo);
-		const repo = parsed ? `${parsed.owner}/${parsed.repo}` : settings.githubRepo.trim();
-		const branch = settings.githubBranch.trim() || "main";
-		const path = settings.githubPath.trim() || "仓库根目录";
-		const style = GITHUB_URL_STYLE_LABELS[settings.githubUrlStyle];
-		return `${name} · ${repo} · ${branch} · ${path} · ${style}\n点击打开图床设置`;
-	}
-	if (settings.provider === "cloudinary") {
-		return `${name} · ${settings.cloudinaryCloudName.trim()}\n点击打开图床设置`;
 	}
 	return `当前图床：${name}\n点击打开图床设置`;
 }
