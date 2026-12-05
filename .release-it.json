@@ -1,6 +1,6 @@
 {
 	"git": {
-		"commitMessage": "chore: release v${version}",
+		"commitMessage": ":bookmark: chore(release): 发布 v${version}",
 		"tagName": "v${version}",
 		"requireBranch": "dev",
 		"requireCleanWorkingDir": true
@@ -17,7 +17,7 @@
 	"plugins": {
 		"@release-it/conventional-changelog": {
 			"infile": "CHANGELOG.md",
-			"header": "# Changelog\n\n本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。发布时会根据 Conventional Commits 生成更新说明。\n",
+			"header": "# Changelog\n\n本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。发布时会根据 `:gitmoji: type(scope): 描述` 格式的提交生成更新说明。\n",
 			"preset": {
 				"name": "conventionalcommits",
 				"types": [
@@ -56,6 +56,11 @@
 						"effect": "hidden"
 					}
 				]
+			},
+			"parserOpts": {
+				"headerPattern": "^(?::\\w+:\\s)?(\\w*)(?:\\((.*)\\))?!?: (.*)$",
+				"breakingHeaderPattern": "^(?::\\w+:\\s)?(\\w*)(?:\\((.*)\\))?!: (.*)$",
+				"headerCorrespondence": ["type", "scope", "subject"]
 			}
 		}
 	}

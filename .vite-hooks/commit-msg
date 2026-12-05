@@ -1,0 +1,17 @@
+#!/bin/sh
+msg_file=$1
+msg=$(sed -n '1p' "$msg_file")
+
+case "$msg" in
+	Merge\ *|Revert\ *|fixup!\ *|squash!\ *)
+		exit 0
+		;;
+esac
+
+pattern='^:[a-z0-9_]+: (feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert)\([a-z0-9._/-]+\)!?: .+$'
+if ! printf '%s\n' "$msg" | grep -Eq "$pattern"; then
+	echo "提交格式应为 :gitmoji: type(scope): 描述"
+	echo "例如：:sparkles: feat(shortcuts): 在设置中添加可配置快捷键"
+	echo "type 使用 feat、fix、docs、style、refactor、perf、test、chore、ci、build 或 revert；scope 必填。"
+	exit 1
+fi
