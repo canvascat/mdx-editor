@@ -17,7 +17,7 @@ export default defineConfig({
 	},
 	fmt: {
 		useTabs: true,
-		ignorePatterns: ["public/coi-serviceworker.js"],
+		ignorePatterns: ["public/coi-serviceworker.js", "LICENSE"],
 	},
 	lint: {
 		ignorePatterns: ["public/coi-serviceworker.js"],
