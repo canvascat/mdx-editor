@@ -1,6 +1,7 @@
 import { parseQrPayload, renderQrDataUrl, CARD_QR_SIZE } from "@/lib/qr";
 import { fenceLanguage, highlightCodeElement } from "@/lib/highlight-code";
 import { diffLineKind } from "@/lib/diff-lines";
+import { isMathCodeElement, renderMathInRoot } from "@/lib/render-math";
 
 const CALLOUT_TITLES: Record<string, string> = {
 	note: "备注",
@@ -73,6 +74,9 @@ export async function renderBuiltinBlocks(html: string): Promise<string> {
 
 	for (const code of [...root.querySelectorAll("pre > code")]) {
 		const lang = fenceLanguage(code);
+		if (isMathCodeElement(code)) {
+			continue;
+		}
 		if (lang === "qr") {
 			replaceQrBlock(code);
 			continue;
@@ -82,6 +86,7 @@ export async function renderBuiltinBlocks(html: string): Promise<string> {
 		}
 	}
 
+	renderMathInRoot(root);
 	await decorateCodeBlocks(root);
 	upgradeCallouts(root);
 	upgradeImages(root);
@@ -169,7 +174,7 @@ function replaceDiffBlock(code: Element): void {
 async function decorateCodeBlocks(root: HTMLElement): Promise<void> {
 	const codes = [...root.querySelectorAll("pre > code")].filter((code) => {
 		const lang = fenceLanguage(code);
-		return lang !== "qr" && lang !== "diff";
+		return lang !== "qr" && lang !== "diff" && !isMathCodeElement(code);
 	});
 	await Promise.all(codes.map((code) => highlightCodeElement(code)));
 
@@ -177,7 +182,7 @@ async function decorateCodeBlocks(root: HTMLElement): Promise<void> {
 		if (pre.classList.contains("mdx-code") || pre.querySelector(".mdx-code-tools")) {
 			continue;
 		}
-		if (pre.querySelector("code.language-qr, code.language-diff")) {
+		if (pre.querySelector("code.language-qr, code.language-diff, code.language-math")) {
 			continue;
 		}
 		pre.classList.add("mdx-code");

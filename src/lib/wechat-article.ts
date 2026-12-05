@@ -1,3 +1,4 @@
+import { replaceMathWithImages } from "@/lib/render-math";
 import { WECHAT_ARTICLE_CSS } from "@/lib/wechat-article-css";
 
 const MAX_DATA_URL_BYTES = 800 * 1024;
@@ -32,6 +33,7 @@ export async function buildWeChatArticle(
 	}
 
 	const skippedImages = await inlineImages(article);
+	await replaceMathWithImages(article);
 	assignHeadingIds(article);
 	if (includeToc) {
 		insertToc(article);

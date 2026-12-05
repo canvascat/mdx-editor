@@ -97,6 +97,16 @@ export const WECHAT_ARTICLE_CSS = `
 	display: block;
 	margin: 0.8em auto;
 }
+.wechat-article img.mdx-math-inline {
+	display: inline;
+	vertical-align: middle;
+	margin: 0 0.15em;
+}
+.wechat-article .mdx-math-display {
+	margin: 1em 0;
+	overflow-x: auto;
+	text-align: center;
+}
 .wechat-article table {
 	border-collapse: collapse;
 	margin: 0;
