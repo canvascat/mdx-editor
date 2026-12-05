@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 export type SidebarPage = "main" | "settings";
-export type SettingsSection = "appearance" | "themes" | "components" | "about";
+export type SettingsSection = "appearance" | "imageHost" | "themes" | "components" | "about";
 
 const OPEN_KEY = "mdx-editor.sidebar-open";
 const PAGE_KEY = "mdx-editor.sidebar-page";
@@ -10,6 +10,7 @@ const SECTION_KEY = "mdx-editor.settings-section";
 
 export const SETTINGS_SECTION_LABELS: Record<SettingsSection, string> = {
 	appearance: "外观",
+	imageHost: "图床",
 	themes: "文档主题",
 	components: "组件",
 	about: "关于",
@@ -150,6 +151,7 @@ function readSettingsSection(): SettingsSection {
 		const value = window.localStorage.getItem(SECTION_KEY);
 		if (
 			value === "appearance" ||
+			value === "imageHost" ||
 			value === "themes" ||
 			value === "components" ||
 			value === "about"

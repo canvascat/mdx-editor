@@ -4,8 +4,10 @@ import { markdown } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import { Compartment, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
+import { useImageHost, type ImageHostSettings } from "@/hooks/use-image-host";
 import { useTypography } from "@/hooks/use-typography";
 import { editorSetup } from "@/lib/editor-setup";
+import { handleImageDragOver, handleImageDrop, handleImagePaste } from "@/lib/insert-local-images";
 
 const editorTheme = EditorView.theme({
 	"&": {
@@ -56,9 +58,14 @@ export function MarkdownEditor({
 	readOnly = false,
 }: MarkdownEditorProps) {
 	const { codeWordWrap } = useTypography();
+	const imageHost = useImageHost();
 	const parentRef = useRef<HTMLDivElement>(null);
 	const viewRef = useRef<EditorView | null>(null);
 	const onChangeRef = useRef(onChange);
+	const imageHostRef = useRef({
+		enabled: language === "markdown" && !readOnly,
+		settings: imageHostSettings(imageHost),
+	});
 	const initialValueRef = useRef(value);
 	const languageCompartmentRef = useRef(new Compartment());
 	const readOnlyCompartmentRef = useRef(new Compartment());
@@ -70,6 +77,13 @@ export function MarkdownEditor({
 	useEffect(() => {
 		onChangeRef.current = onChange;
 	}, [onChange]);
+
+	useEffect(() => {
+		imageHostRef.current = {
+			enabled: language === "markdown" && !readOnly,
+			settings: imageHostSettings(imageHost),
+		};
+	}, [imageHost, language, readOnly]);
 
 	useEffect(() => {
 		const parent = parentRef.current;
@@ -86,6 +100,17 @@ export function MarkdownEditor({
 					readOnlyCompartmentRef.current.of(readOnlyExtensions(initialReadOnlyRef.current)),
 					wrapCompartmentRef.current.of(initialWrapRef.current ? EditorView.lineWrapping : []),
 					editorTheme,
+					EditorView.domEventHandlers({
+						paste(event, view) {
+							return handleImagePaste(event, view, imageHostRef.current);
+						},
+						drop(event, view) {
+							return handleImageDrop(event, view, imageHostRef.current);
+						},
+						dragover(event) {
+							return handleImageDragOver(event, imageHostRef.current);
+						},
+					}),
 					EditorView.updateListener.of((update) => {
 						if (update.docChanged) {
 							onChangeRef.current(update.state.doc.toString());
@@ -139,4 +164,16 @@ function languageExtension(language: EditorLanguage) {
 
 function readOnlyExtensions(readOnly: boolean) {
 	return [EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)];
+}
+
+function imageHostSettings(host: ImageHostSettings): ImageHostSettings {
+	return {
+		provider: host.provider,
+		seeToken: host.seeToken,
+		imgbbKey: host.imgbbKey,
+		imgurClientId: host.imgurClientId,
+		cloudinaryCloudName: host.cloudinaryCloudName,
+		cloudinaryUploadPreset: host.cloudinaryUploadPreset,
+		openimgToken: host.openimgToken,
+	};
 }

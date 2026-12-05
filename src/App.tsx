@@ -9,6 +9,7 @@ import { StatusBar } from "@/components/status-bar";
 import { WorkspaceDialogs } from "@/components/workspace-dialogs";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { useArticleStyle } from "@/hooks/use-article-style";
+import { OPEN_IMAGE_HOST_SETTINGS_EVENT } from "@/hooks/use-image-host";
 import { useSidebarNav } from "@/hooks/use-sidebar-nav";
 import { useWorkspace } from "@/hooks/use-workspace";
 import { BUILTIN_COMPONENT_EXAMPLES } from "@/lib/builtin-component-examples";
@@ -47,7 +48,10 @@ function App() {
 	const inSettings = sidebar.page === "settings";
 	const settingsSection = sidebar.settingsSection;
 	const showSettingsForm =
-		inSettings && (settingsSection === "appearance" || settingsSection === "about");
+		inSettings &&
+		(settingsSection === "appearance" ||
+			settingsSection === "about" ||
+			settingsSection === "imageHost");
 	const showThemeTabs = inSettings && settingsSection === "themes";
 	const showComponentTabs = inSettings && settingsSection === "components";
 	const showLibraryTabs = showThemeTabs || showComponentTabs;
@@ -115,6 +119,16 @@ function App() {
 		};
 	}, []);
 
+	useEffect(() => {
+		const onOpen = () => {
+			sidebar.selectSettingsSection("imageHost");
+		};
+		window.addEventListener(OPEN_IMAGE_HOST_SETTINGS_EVENT, onOpen);
+		return () => {
+			window.removeEventListener(OPEN_IMAGE_HOST_SETTINGS_EVENT, onOpen);
+		};
+	}, [sidebar]);
+
 	const editorContent = getEditorDocumentContent(editorDocument, source, articleStyle.customCss);
 	const documentLabel = getEditorDocumentLabel(editorDocument);
 	const documentHint = getEditorDocumentHint(editorDocument);
@@ -138,7 +152,13 @@ function App() {
 				/>
 				{showSettingsForm ? (
 					<div className="min-w-0 flex-1">
-						<SettingsPage section={settingsSection === "about" ? "about" : "appearance"} />
+						<SettingsPage
+							section={
+								settingsSection === "about" || settingsSection === "imageHost"
+									? settingsSection
+									: "appearance"
+							}
+						/>
 					</div>
 				) : (
 					<div className="flex min-h-0 min-w-0 flex-1 flex-col">
