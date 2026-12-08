@@ -18,7 +18,13 @@ export function EditorTabs({ label, items, activeId, onSelect }: EditorTabsProps
 		>
 			{items.map((item) => {
 				const active = item.id === activeId;
-				const Icon = item.kind === "component" ? FileTextIcon : FileCodeIcon;
+				const Icon =
+					item.kind === "component" ||
+					item.kind === "guide" ||
+					item.kind === "welcome" ||
+					item.kind === "changelog"
+						? FileTextIcon
+						: FileCodeIcon;
 				return (
 					<button
 						key={item.id}

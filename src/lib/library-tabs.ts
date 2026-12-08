@@ -1,11 +1,11 @@
 import { ARTICLE_THEMES } from "@/lib/article-themes";
 import { BUILTIN_COMPONENT_EXAMPLES } from "@/lib/builtin-component-examples";
-import type { EditorDocument } from "@/lib/editor-document";
+import { HELP_DOCS, type EditorDocument } from "@/lib/editor-document";
 
 export type LibraryTab = {
 	id: string;
 	label: string;
-	kind: "theme" | "custom-css" | "component";
+	kind: "theme" | "custom-css" | "component" | "guide" | "welcome" | "changelog";
 };
 
 export const CUSTOM_CSS_TAB_ID = "custom-css";
@@ -33,6 +33,14 @@ export function getComponentLibraryTabs(): LibraryTab[] {
 	}));
 }
 
+export function getHelpLibraryTabs(): LibraryTab[] {
+	return HELP_DOCS.map((item) => ({
+		id: item.id,
+		label: item.fileName,
+		kind: item.kind,
+	}));
+}
+
 export function getLibraryTabId(document: EditorDocument): string | null {
 	if (document.kind === "theme") {
 		return document.id;
@@ -43,6 +51,9 @@ export function getLibraryTabId(document: EditorDocument): string | null {
 	if (document.kind === "component") {
 		return document.id;
 	}
+	if (document.kind === "guide" || document.kind === "welcome" || document.kind === "changelog") {
+		return document.kind;
+	}
 	return null;
 }
 
@@ -52,6 +63,9 @@ export function documentFromLibraryTab(tab: LibraryTab): EditorDocument {
 	}
 	if (tab.kind === "component") {
 		return { kind: "component", id: tab.id };
+	}
+	if (tab.kind === "guide" || tab.kind === "welcome" || tab.kind === "changelog") {
+		return { kind: tab.kind };
 	}
 	return { kind: "theme", id: tab.id };
 }
