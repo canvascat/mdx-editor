@@ -1,8 +1,8 @@
 import { getArticleTheme } from "@/lib/article-themes";
 import { getBuiltinComponentExample } from "@/lib/builtin-component-examples";
 import guideSource from "@/guide.mdx?raw";
-import { SAMPLE_DOCUMENT } from "@/lib/sample-document";
 import changelogSource from "../../CHANGELOG.md?raw";
+import readmeSource from "../../README.md?raw";
 
 export type EditorDocument =
 	| { kind: "article" }
@@ -10,10 +10,10 @@ export type EditorDocument =
 	| { kind: "custom-css" }
 	| { kind: "component"; id: string }
 	| { kind: "guide" }
-	| { kind: "welcome" }
+	| { kind: "readme" }
 	| { kind: "changelog" };
 
-export type HelpDocKind = "guide" | "welcome" | "changelog";
+export type HelpDocKind = "guide" | "readme" | "changelog";
 
 export const HELP_DOCS: ReadonlyArray<{
 	id: HelpDocKind;
@@ -30,11 +30,11 @@ export const HELP_DOCS: ReadonlyArray<{
 		source: guideSource,
 	},
 	{
-		id: "welcome",
-		kind: "welcome",
-		label: "欢迎",
-		fileName: "欢迎.md",
-		source: SAMPLE_DOCUMENT,
+		id: "readme",
+		kind: "readme",
+		label: "README",
+		fileName: "README.md",
+		source: readmeSource,
 	},
 	{
 		id: "changelog",
@@ -45,10 +45,12 @@ export const HELP_DOCS: ReadonlyArray<{
 	},
 ];
 
+export const DEFAULT_ARTICLE = readmeSource;
+
 export function isHelpDocument(
 	document: EditorDocument,
 ): document is Extract<EditorDocument, { kind: HelpDocKind }> {
-	return document.kind === "guide" || document.kind === "welcome" || document.kind === "changelog";
+	return document.kind === "guide" || document.kind === "readme" || document.kind === "changelog";
 }
 
 export function getHelpDoc(kind: HelpDocKind) {

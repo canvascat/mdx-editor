@@ -5,7 +5,7 @@ import { HELP_DOCS, type EditorDocument } from "@/lib/editor-document";
 export type LibraryTab = {
 	id: string;
 	label: string;
-	kind: "theme" | "custom-css" | "component" | "guide" | "welcome" | "changelog";
+	kind: "theme" | "custom-css" | "component" | "guide" | "readme" | "changelog";
 };
 
 export const CUSTOM_CSS_TAB_ID = "custom-css";
@@ -51,7 +51,7 @@ export function getLibraryTabId(document: EditorDocument): string | null {
 	if (document.kind === "component") {
 		return document.id;
 	}
-	if (document.kind === "guide" || document.kind === "welcome" || document.kind === "changelog") {
+	if (document.kind === "guide" || document.kind === "readme" || document.kind === "changelog") {
 		return document.kind;
 	}
 	return null;
@@ -64,7 +64,7 @@ export function documentFromLibraryTab(tab: LibraryTab): EditorDocument {
 	if (tab.kind === "component") {
 		return { kind: "component", id: tab.id };
 	}
-	if (tab.kind === "guide" || tab.kind === "welcome" || tab.kind === "changelog") {
+	if (tab.kind === "guide" || tab.kind === "readme" || tab.kind === "changelog") {
 		return { kind: tab.kind };
 	}
 	return { kind: "theme", id: tab.id };

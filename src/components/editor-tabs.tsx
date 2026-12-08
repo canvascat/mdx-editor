@@ -21,7 +21,7 @@ export function EditorTabs({ label, items, activeId, onSelect }: EditorTabsProps
 				const Icon =
 					item.kind === "component" ||
 					item.kind === "guide" ||
-					item.kind === "welcome" ||
+					item.kind === "readme" ||
 					item.kind === "changelog"
 						? FileTextIcon
 						: FileCodeIcon;
