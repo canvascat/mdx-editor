@@ -1,5 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
-import { ArrowLeftIcon, BookOpenIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
+import { ArrowLeftIcon, PanelLeftIcon, SettingsIcon } from "lucide-react";
 import { SettingsNav } from "@/components/sidebar/settings-nav";
 import { WorkspacePanel } from "@/components/sidebar/workspace-panel";
 import { WorkspaceSwitcher } from "@/components/sidebar/workspace-switcher";
@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
-	GUIDE_LABEL,
 	SIDEBAR_COLLAPSED_WIDTH,
 	SIDEBAR_MAX_WIDTH,
 	SIDEBAR_MIN_WIDTH,
@@ -15,25 +14,15 @@ import {
 	type useSidebarNav,
 } from "@/hooks/use-sidebar-nav";
 import type { Workspace } from "@/hooks/use-workspace";
-import type { EditorDocument } from "@/lib/editor-document";
-import { isGuideOpen } from "@/lib/editor-document";
 import { cn } from "@/lib/utils";
 
 type AppSidebarProps = {
 	sidebar: ReturnType<typeof useSidebarNav>;
 	workspace: Workspace;
-	editorDocument: EditorDocument;
-	onOpenGuide: () => void;
 	onActivateDocument?: () => void;
 };
 
-export function AppSidebar({
-	sidebar,
-	workspace,
-	editorDocument,
-	onOpenGuide,
-	onActivateDocument,
-}: AppSidebarProps) {
+export function AppSidebar({ sidebar, workspace, onActivateDocument }: AppSidebarProps) {
 	const {
 		open,
 		toggle,
@@ -45,7 +34,6 @@ export function AppSidebar({
 		resizeTo,
 		nudge,
 	} = sidebar;
-	const guideOpen = isGuideOpen(editorDocument);
 	const rootRef = useRef<HTMLElement>(null);
 	const widthStyle = { width: open ? width : SIDEBAR_COLLAPSED_WIDTH };
 	const resizeHandle = (
@@ -57,22 +45,6 @@ export function AppSidebar({
 			onNudge={nudge}
 		/>
 	);
-
-	function handleOpenGuide() {
-		if (page === "settings") {
-			selectPage("main");
-			if (!guideOpen) {
-				onOpenGuide();
-			}
-			return;
-		}
-		if (guideOpen) {
-			onActivateDocument?.();
-			return;
-		}
-		selectPage("main");
-		onOpenGuide();
-	}
 
 	if (!open) {
 		return (
@@ -86,9 +58,6 @@ export function AppSidebar({
 					<PanelLeftIcon />
 				</IconButton>
 				<div className="mt-auto flex flex-col items-center gap-1">
-					<IconButton label={GUIDE_LABEL} active={guideOpen} onClick={handleOpenGuide}>
-						<BookOpenIcon />
-					</IconButton>
 					<IconButton
 						label={SIDEBAR_PAGE_LABELS.settings}
 						active={false}
@@ -142,12 +111,6 @@ export function AppSidebar({
 				</ScrollArea>
 			)}
 			<div className="flex shrink-0 items-center gap-1 border-t border-sidebar-border px-2 py-1.5">
-				<FooterButton
-					label={GUIDE_LABEL}
-					icon={<BookOpenIcon />}
-					active={guideOpen}
-					onClick={handleOpenGuide}
-				/>
 				<FooterButton
 					label={SIDEBAR_PAGE_LABELS.settings}
 					icon={<SettingsIcon />}

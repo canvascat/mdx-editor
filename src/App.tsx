@@ -19,14 +19,17 @@ import { BUILTIN_COMPONENT_EXAMPLES } from "@/lib/builtin-component-examples";
 import { compileMarkdown } from "@/lib/compile-markdown";
 import type { EditorDocument } from "@/lib/editor-document";
 import {
+	HELP_DOCS,
 	getEditorDocumentContent,
 	getEditorDocumentHint,
 	getEditorDocumentLabel,
 	getPreviewSource,
+	isHelpDocument,
 } from "@/lib/editor-document";
 import {
 	documentFromLibraryTab,
 	getComponentLibraryTabs,
+	getHelpLibraryTabs,
 	getLibraryTabId,
 	getThemeLibraryTabs,
 } from "@/lib/library-tabs";
@@ -74,7 +77,8 @@ function App() {
 			settingsSection === "shortcuts");
 	const showThemeTabs = inSettings && settingsSection === "themes";
 	const showComponentTabs = inSettings && settingsSection === "components";
-	const showLibraryTabs = showThemeTabs || showComponentTabs;
+	const showHelpTabs = inSettings && settingsSection === "help";
+	const showLibraryTabs = showThemeTabs || showComponentTabs || showHelpTabs;
 
 	if (syncedArticlePath !== articlePath) {
 		setSyncedArticlePath(articlePath);
@@ -92,6 +96,8 @@ function App() {
 		editorDocument.kind !== "component"
 	) {
 		setEditorDocument({ kind: "component", id: BUILTIN_COMPONENT_EXAMPLES[0].id });
+	} else if (inSettings && settingsSection === "help" && !isHelpDocument(editorDocument)) {
+		setEditorDocument({ kind: HELP_DOCS[0].kind });
 	}
 
 	const showArticle = useCallback(() => {
@@ -99,7 +105,7 @@ function App() {
 	}, []);
 
 	const previewSource = getPreviewSource(editorDocument, source);
-	const fromWorkspace = editorDocument.kind !== "component" && editorDocument.kind !== "guide";
+	const fromWorkspace = editorDocument.kind !== "component" && !isHelpDocument(editorDocument);
 
 	useEffect(() => {
 		const controller = new AbortController();
@@ -161,15 +167,7 @@ function App() {
 				nameRequest={workspace.nameRequest}
 			/>
 			<div className="flex min-h-0 flex-1">
-				<AppSidebar
-					sidebar={sidebar}
-					workspace={workspace}
-					editorDocument={editorDocument}
-					onOpenGuide={() => {
-						setEditorDocument({ kind: "guide" });
-					}}
-					onActivateDocument={showArticle}
-				/>
+				<AppSidebar sidebar={sidebar} workspace={workspace} onActivateDocument={showArticle} />
 				{showSettingsForm ? (
 					<div className="min-w-0 flex-1">
 						<SettingsPage
@@ -190,8 +188,20 @@ function App() {
 									<div className="flex h-full min-h-0 flex-col">
 										{showLibraryTabs ? (
 											<EditorTabs
-												label={showThemeTabs ? "文档主题文件" : "组件文件"}
-												items={showThemeTabs ? getThemeLibraryTabs() : getComponentLibraryTabs()}
+												label={
+													showThemeTabs
+														? "文档主题文件"
+														: showComponentTabs
+															? "组件文件"
+															: "帮助文档"
+												}
+												items={
+													showThemeTabs
+														? getThemeLibraryTabs()
+														: showComponentTabs
+															? getComponentLibraryTabs()
+															: getHelpLibraryTabs()
+												}
 												activeId={getLibraryTabId(editorDocument)}
 												onSelect={(tab) => {
 													setEditorDocument(documentFromLibraryTab(tab));

@@ -109,10 +109,6 @@ export function isViewingArticle(document: EditorDocument): boolean {
 	return document.kind === "article";
 }
 
-export function isGuideOpen(document: EditorDocument): boolean {
-	return document.kind === "guide";
-}
-
 export function getEditorDocumentContent(
 	document: EditorDocument,
 	article: string,
