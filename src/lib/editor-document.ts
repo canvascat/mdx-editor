@@ -1,13 +1,59 @@
 import { getArticleTheme } from "@/lib/article-themes";
 import { getBuiltinComponentExample } from "@/lib/builtin-component-examples";
 import guideSource from "@/guide.mdx?raw";
+import { SAMPLE_DOCUMENT } from "@/lib/sample-document";
+import changelogSource from "../../CHANGELOG.md?raw";
 
 export type EditorDocument =
 	| { kind: "article" }
 	| { kind: "theme"; id: string }
 	| { kind: "custom-css" }
 	| { kind: "component"; id: string }
-	| { kind: "guide" };
+	| { kind: "guide" }
+	| { kind: "welcome" }
+	| { kind: "changelog" };
+
+export type HelpDocKind = "guide" | "welcome" | "changelog";
+
+export const HELP_DOCS: ReadonlyArray<{
+	id: HelpDocKind;
+	kind: HelpDocKind;
+	label: string;
+	fileName: string;
+	source: string;
+}> = [
+	{
+		id: "guide",
+		kind: "guide",
+		label: "使用指南",
+		fileName: "使用指南.mdx",
+		source: guideSource,
+	},
+	{
+		id: "welcome",
+		kind: "welcome",
+		label: "欢迎",
+		fileName: "欢迎.md",
+		source: SAMPLE_DOCUMENT,
+	},
+	{
+		id: "changelog",
+		kind: "changelog",
+		label: "更新日志",
+		fileName: "更新日志.md",
+		source: changelogSource,
+	},
+];
+
+export function isHelpDocument(
+	document: EditorDocument,
+): document is Extract<EditorDocument, { kind: HelpDocKind }> {
+	return document.kind === "guide" || document.kind === "welcome" || document.kind === "changelog";
+}
+
+export function getHelpDoc(kind: HelpDocKind) {
+	return HELP_DOCS.find((item) => item.kind === kind) ?? HELP_DOCS[0];
+}
 
 export type EditorDocumentContent = {
 	value: string;
@@ -27,8 +73,8 @@ export function getEditorDocumentLabel(document: EditorDocument): string | null 
 	if (document.kind === "component") {
 		return `${getBuiltinComponentExample(document.id).name}.mdx`;
 	}
-	if (document.kind === "guide") {
-		return GUIDE_FILE_NAME;
+	if (isHelpDocument(document)) {
+		return getHelpDoc(document.kind).fileName;
 	}
 	return `${getArticleTheme(document.id).name}.css`;
 }
@@ -40,8 +86,8 @@ export function getEditorDocumentHint(document: EditorDocument): string | null {
 	if (document.kind === "component") {
 		return "内置组件，无法修改";
 	}
-	if (document.kind === "guide") {
-		return "使用指南，无法修改";
+	if (isHelpDocument(document)) {
+		return `${getHelpDoc(document.kind).label}，无法修改`;
 	}
 	if (document.kind === "custom-css") {
 		return "可编辑，会用于预览和复制到公众号";
@@ -53,7 +99,7 @@ export function getEditorDocumentStatus(document: EditorDocument): string | null
 	if (document.kind === "custom-css") {
 		return "已保存到浏览器";
 	}
-	if (document.kind === "theme" || document.kind === "component" || document.kind === "guide") {
+	if (document.kind === "theme" || document.kind === "component" || isHelpDocument(document)) {
 		return "只读";
 	}
 	return null;
@@ -89,9 +135,9 @@ export function getEditorDocumentContent(
 			readOnly: true,
 		};
 	}
-	if (document.kind === "guide") {
+	if (isHelpDocument(document)) {
 		return {
-			value: guideSource,
+			value: getHelpDoc(document.kind).source,
 			language: "markdown",
 			readOnly: true,
 		};
@@ -103,8 +149,8 @@ export function getPreviewSource(document: EditorDocument, article: string): str
 	if (document.kind === "component") {
 		return getBuiltinComponentExample(document.id).source;
 	}
-	if (document.kind === "guide") {
-		return guideSource;
+	if (isHelpDocument(document)) {
+		return getHelpDoc(document.kind).source;
 	}
 	return article;
 }
