@@ -1,5 +1,42 @@
 # Changelog
 
+本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。发布时会根据 `:gitmoji: type(scope): 描述` 格式的提交生成更新说明。
+
+## [0.2.0](https://github.com/canvascat/mdx-editor/compare/v0.1.0...v0.2.0) (2026-12-08)
+
+### 新功能
+
+- **about:** 关于页增加 GitHub 仓库链接 ([28fa8b2](https://github.com/canvascat/mdx-editor/commit/28fa8b249bdf668a0c8a899f2b21e0efa797f02a))
+- **help:** 在设置导航中加入帮助入口 ([809b7f8](https://github.com/canvascat/mdx-editor/commit/809b7f8a46d1ba4634ea39191f69de47ef88be5d))
+- **help:** 扩展编辑文档模型以支持帮助页 ([864b53c](https://github.com/canvascat/mdx-editor/commit/864b53cd23333046b8d0e6bf74e741e3a587c04e))
+- **help:** 添加帮助文档库 tab 辅助函数 ([4ff7866](https://github.com/canvascat/mdx-editor/commit/4ff7866e566fb2621645ac7c779e24cbc96a6e17))
+- **help:** 用 readme 文档模型取代 welcome ([4f1ad4f](https://github.com/canvascat/mdx-editor/commit/4f1ad4fba85bd29443fcb17e1b5c4294229faf34))
+- **help:** 设置帮助页接入文档 tab 并移除侧边栏指南 ([3438f67](https://github.com/canvascat/mdx-editor/commit/3438f67719f0cdde989447bb924a3251712345bf))
+- **mermaid:** 支持 Mermaid 图表预览与导出 ([fcf736d](https://github.com/canvascat/mdx-editor/commit/fcf736dd50ff5f2a599f6f23a51e53c6b79e5c2b))
+- **shortcuts:** 在设置中添加可配置快捷键 ([9deb5c0](https://github.com/canvascat/mdx-editor/commit/9deb5c06ffc2d3e149364a7148c983adc8aa355f))
+
+### 修复
+
+- **help:** 将 README 自动链接改为 Markdown 链接以兼容 MDX 预览 ([c5b6a5d](https://github.com/canvascat/mdx-editor/commit/c5b6a5d08264a9b389ebd25aa57426c6b04c4ddb))
+
+### 重构
+
+- **examples:** 将示例图片改为 public 路径 ([1795cb0](https://github.com/canvascat/mdx-editor/commit/1795cb032b097f78aac73301f6e46beceb183861))
+
+### 文档
+
+- **agents:** 将仓库约定移到 AGENTS.md ([1a2ad64](https://github.com/canvascat/mdx-editor/commit/1a2ad64ef500c76a6b11060d3296c180f8c0cf09))
+- **help:** 指南并入组件示例并改欢迎为 README 引用 ([2a7ecbc](https://github.com/canvascat/mdx-editor/commit/2a7ecbce46ecc00c209576368c76362e93b2ef26))
+- **help:** 指南并入组件示例并改欢迎为 README 引用 ([fd0d162](https://github.com/canvascat/mdx-editor/commit/fd0d162ab849635a1dffed440bc7654833ce577a))
+- **help:** 添加去掉欢迎改为 README 的实现计划 ([22bf404](https://github.com/canvascat/mdx-editor/commit/22bf404f73678cfe04c6da66a3ebaccbd409309c))
+- **help:** 添加去掉欢迎改为 README 的设计规格 ([c92fca9](https://github.com/canvascat/mdx-editor/commit/c92fca9f5631b18f0de513e08269605d20b04eb2))
+- **help:** 添加设置帮助文档页实现计划 ([f0e47b7](https://github.com/canvascat/mdx-editor/commit/f0e47b772ce9b080c510dad64620928cedb6eb85))
+- **help:** 添加设置帮助文档页设计规格 ([e01d161](https://github.com/canvascat/mdx-editor/commit/e01d16186a73cdb6d8e3e3ffd439599e4b7bcb80))
+- **license:** 添加 GPL-3.0 许可证 ([e5e7e26](https://github.com/canvascat/mdx-editor/commit/e5e7e267f9b704ae1c822ef118f0335eb53994dd))
+- **readme:** 精简 README 并添加徽章 ([c3c90a3](https://github.com/canvascat/mdx-editor/commit/c3c90a379f9a3db66870ccef6d2dfe9cacab8152))
+
+# Changelog
+
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。发布时会根据 Conventional Commits 生成更新说明。
 
 ## 0.1.0 (2026-12-05)
