@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
+import pkg from "./package.json" with { type: "json" };
+
 const base = process.env.DEPLOY_BASE ?? "/";
 
 const isolationHeaders = {
@@ -12,6 +14,9 @@ const isolationHeaders = {
 
 export default defineConfig({
 	base,
+	define: {
+		__APP_VERSION__: JSON.stringify(pkg.version),
+	},
 	staged: {
 		"*": "vp check --fix",
 	},

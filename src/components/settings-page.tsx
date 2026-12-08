@@ -63,6 +63,12 @@ export function SettingsPage({ section }: SettingsPageProps) {
 						记在浏览器本地。
 					</div>
 					<SettingsRow
+						title="版本"
+						control={
+							<span className="text-sm text-muted-foreground tabular-nums">v{__APP_VERSION__}</span>
+						}
+					/>
+					<SettingsRow
 						title="GitHub"
 						description="查看源码、提 issue 或参与贡献。"
 						control={
