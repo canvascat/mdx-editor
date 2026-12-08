@@ -1,4 +1,5 @@
 import { getKatexCss } from "@/lib/render-math";
+import { getMermaidCss } from "@/lib/render-mermaid";
 
 export const ARTICLE_BASE_CSS = `
 	html, body {
@@ -55,7 +56,7 @@ const PRINT_CSS = `
 `;
 
 export function getPreviewFrameCss(): string {
-	return `${ARTICLE_BASE_CSS}${IFRAME_OVERFLOW_CSS}${getKatexCss()}`;
+	return `${ARTICLE_BASE_CSS}${IFRAME_OVERFLOW_CSS}${getKatexCss()}${getMermaidCss()}`;
 }
 
 export function embedJson(value: unknown): string {
@@ -155,7 +156,7 @@ export async function buildStandaloneArticleHtml(options: {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>${title}</title>
-<style>${ARTICLE_BASE_CSS}${STANDALONE_OVERFLOW_CSS}${getKatexCss()}${options.css}${PRINT_CSS}</style>
+<style>${ARTICLE_BASE_CSS}${STANDALONE_OVERFLOW_CSS}${getKatexCss()}${getMermaidCss()}${options.css}${PRINT_CSS}</style>
 </head>
 <body>
 <article class="markdown-preview">${inlined}</article>

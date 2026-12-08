@@ -190,3 +190,35 @@
 	background: #f5f3ff;
 	color: #4c1d95;
 }
+
+.mdx-mermaid {
+	margin: 1.25em 0;
+	overflow-x: auto;
+	text-align: center;
+}
+
+.mdx-mermaid svg {
+	max-width: 100%;
+	height: auto;
+}
+
+.mdx-mermaid-error {
+	margin: 1.25em 0;
+	padding: 0.75em 1em;
+	border-radius: 8px;
+	border: 1px solid #f0c2c2;
+	background: #fff5f5;
+	color: #9b1c1c;
+	font-size: 0.9em;
+	white-space: pre-wrap;
+}
+
+.mdx-mermaid-image {
+	margin: 1.25em 0;
+	text-align: center;
+}
+
+.mdx-mermaid-image img {
+	max-width: 100%;
+	height: auto;
+}

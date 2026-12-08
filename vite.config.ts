@@ -66,6 +66,16 @@ export default defineConfig({
 					if (/[/\\](?:@shikijs|shiki)[/\\]/.test(ids)) {
 						return "assets/shiki/[name]-[hash].js";
 					}
+					if (
+						/[/\\](?:mermaid|@mermaid-js|cytoscape(?:-cose-bilkent)?|elkjs|khroma|dagre(?:-d3-es)?|langium|chevrotain|vscode-languageserver(?:-types)?)[/\\]/.test(
+							ids,
+						) ||
+						/[/\\]d3-(?:selection|shape|axis|array|scale|interpolate|time|format|path|hierarchy|force|ease|transition|zoom|dispatch|timer|quadtree|brush|chord|contour|delaunay|dsv|fetch|geo|polygon|random|scale-chromatic|time-format)[/\\]/.test(
+							ids,
+						)
+					) {
+						return "assets/mermaid/[name]-[hash].js";
+					}
 					return "assets/[name]-[hash].js";
 				},
 			},
@@ -111,7 +121,7 @@ export default defineConfig({
 			workbox: {
 				globPatterns: ["**/*.{js,css,html,svg,png,ico,woff,woff2,wasm}"],
 				// Shiki grammars are loaded on demand; do not precache the whole set.
-				globIgnores: ["**/assets/shiki/**"],
+				globIgnores: ["**/assets/shiki/**", "**/assets/mermaid/**"],
 				navigateFallback: `${base}index.html`,
 				// Sätteri's WASM is ~3.2 MB, above Workbox's 2 MiB default.
 				maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
@@ -124,6 +134,18 @@ export default defineConfig({
 							cacheName: "shiki-grammars",
 							expiration: {
 								maxEntries: 80,
+								maxAgeSeconds: 60 * 60 * 24 * 30,
+							},
+						},
+					},
+					{
+						urlPattern: ({ url, sameOrigin }) =>
+							sameOrigin && url.pathname.includes("/assets/mermaid/"),
+						handler: "CacheFirst",
+						options: {
+							cacheName: "mermaid-diagrams",
+							expiration: {
+								maxEntries: 40,
 								maxAgeSeconds: 60 * 60 * 24 * 30,
 							},
 						},
