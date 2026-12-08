@@ -19,9 +19,9 @@ export const SETTINGS_SECTION_LABELS: Record<SettingsSection, string> = {
 	appearance: "外观",
 	shortcuts: "快捷键",
 	imageHost: "图床",
-	themes: "文档主题",
+	themes: "预览主题",
 	components: "组件",
-	help: "帮助",
+	help: "文档",
 	about: "关于",
 };
 

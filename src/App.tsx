@@ -189,11 +189,7 @@ function App() {
 										{showLibraryTabs ? (
 											<EditorTabs
 												label={
-													showThemeTabs
-														? "文档主题文件"
-														: showComponentTabs
-															? "组件文件"
-															: "帮助文档"
+													showThemeTabs ? "预览主题文件" : showComponentTabs ? "组件文件" : "文档"
 												}
 												items={
 													showThemeTabs
