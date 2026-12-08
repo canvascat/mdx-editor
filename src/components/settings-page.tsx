@@ -1,4 +1,10 @@
-import { ChevronsUpDownIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
+import {
+	ChevronsUpDownIcon,
+	ExternalLinkIcon,
+	MinusIcon,
+	PlusIcon,
+	RotateCcwIcon,
+} from "lucide-react";
 import { FontPicker } from "@/components/font-picker";
 import { ImageHostSettings } from "@/components/image-host-settings";
 import { ShortcutSettings } from "@/components/shortcut-settings";
@@ -27,6 +33,8 @@ import {
 	useTypography,
 } from "@/hooks/use-typography";
 
+const REPO_URL = "https://github.com/canvascat/mdx-editor";
+
 const APPEARANCE_OPTIONS = [
 	{ id: "system", label: "跟随系统" },
 	{ id: "light", label: "浅色" },
@@ -54,6 +62,20 @@ export function SettingsPage({ section }: SettingsPageProps) {
 						mdx-editor 是本地优先的笔记编辑器。文件保存在你的电脑上，主题和自定义 CSS
 						记在浏览器本地。
 					</div>
+					<SettingsRow
+						title="GitHub"
+						description="查看源码、提 issue 或参与贡献。"
+						control={
+							<Button
+								variant="outline"
+								size="sm"
+								render={<a href={REPO_URL} target="_blank" rel="noreferrer" />}
+							>
+								打开仓库
+								<ExternalLinkIcon data-icon="inline-end" />
+							</Button>
+						}
+					/>
 				</SettingsCard>
 			</SettingsShell>
 		);
