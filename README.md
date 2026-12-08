@@ -7,7 +7,7 @@
 
 本地优先的 Markdown / MDX 笔记编辑器。编辑和预览都在浏览器里完成，不需要自己的应用服务器。
 
-在线预览：<https://canvascat.github.io/mdx-editor/>
+在线预览：[https://canvascat.github.io/mdx-editor/](https://canvascat.github.io/mdx-editor/)
 
 ## 功能
 
