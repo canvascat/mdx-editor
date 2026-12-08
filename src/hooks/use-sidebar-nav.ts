@@ -7,6 +7,7 @@ export type SettingsSection =
 	| "imageHost"
 	| "themes"
 	| "components"
+	| "help"
 	| "about";
 
 const OPEN_KEY = "mdx-editor.sidebar-open";
@@ -20,6 +21,7 @@ export const SETTINGS_SECTION_LABELS: Record<SettingsSection, string> = {
 	imageHost: "图床",
 	themes: "文档主题",
 	components: "组件",
+	help: "帮助",
 	about: "关于",
 };
 
@@ -162,6 +164,7 @@ function readSettingsSection(): SettingsSection {
 			value === "imageHost" ||
 			value === "themes" ||
 			value === "components" ||
+			value === "help" ||
 			value === "about"
 		) {
 			return value;

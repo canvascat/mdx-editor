@@ -1,5 +1,6 @@
 import {
 	BoxesIcon,
+	CircleHelpIcon,
 	ImageIcon,
 	InfoIcon,
 	KeyboardIcon,
@@ -16,6 +17,7 @@ const SECTIONS: { id: SettingsSection; icon: typeof PaletteIcon }[] = [
 	{ id: "imageHost", icon: ImageIcon },
 	{ id: "themes", icon: SwatchBookIcon },
 	{ id: "components", icon: BoxesIcon },
+	{ id: "help", icon: CircleHelpIcon },
 	{ id: "about", icon: InfoIcon },
 ];
 
