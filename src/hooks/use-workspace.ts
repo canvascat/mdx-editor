@@ -19,7 +19,7 @@ import {
 	renameHandle,
 	writeFileText,
 } from "@/lib/file-system";
-import { SAMPLE_DOCUMENT } from "@/lib/sample-document";
+import { DEFAULT_ARTICLE } from "@/lib/editor-document";
 import { loadWorkspaces, saveWorkspaces, type StoredLastFile } from "@/lib/workspace-store";
 import {
 	entryExists,
@@ -117,8 +117,8 @@ export function useWorkspace() {
 	const [treesById, setTreesById] = useState<Record<string, TreeNode[]>>({});
 	const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
 	const [currentFile, setCurrentFile] = useState<OpenDocument | null>(null);
-	const [source, setSourceState] = useState(SAMPLE_DOCUMENT);
-	const [lastSaved, setLastSaved] = useState(SAMPLE_DOCUMENT);
+	const [source, setSourceState] = useState(DEFAULT_ARTICLE);
+	const [lastSaved, setLastSaved] = useState(DEFAULT_ARTICLE);
 	const [saving, setSaving] = useState(false);
 	const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
 	const [nameRequest, setNameRequest] = useState<NameRequest | null>(null);
@@ -580,7 +580,7 @@ export function useWorkspace() {
 								lastModified: null,
 								workspaceId: workspaceId,
 							},
-							SAMPLE_DOCUMENT,
+							DEFAULT_ARTICLE,
 						);
 					}
 				}
@@ -694,8 +694,8 @@ export function useWorkspace() {
 	const clearCurrentDocument = useCallback(() => {
 		skipAutosaveRef.current = true;
 		setCurrentFile(null);
-		setSourceState(SAMPLE_DOCUMENT);
-		setLastSaved(SAMPLE_DOCUMENT);
+		setSourceState(DEFAULT_ARTICLE);
+		setLastSaved(DEFAULT_ARTICLE);
 	}, []);
 
 	const removeWorkspace = useCallback(
