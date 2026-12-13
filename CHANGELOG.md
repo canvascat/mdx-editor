@@ -2,6 +2,16 @@
 
 本项目遵循[语义化版本](https://semver.org/lang/zh-CN/)。发布时会根据 `:gitmoji: type(scope): 描述` 格式的提交生成更新说明。
 
+## [0.3.0](https://github.com/canvascat/mdx-editor/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+### 新功能
+
+- **about:** 关于页显示当前版本号 ([e9e6e2e](https://github.com/canvascat/mdx-editor/commit/e9e6e2e87f673ff653a0d76b4e00e644e1575c22))
+
+### 文档
+
+- **about:** 添加关于页版本号设计说明 ([0b09c82](https://github.com/canvascat/mdx-editor/commit/0b09c82038cf1224b775f696b774b27419160658))
+
 ## [0.2.0](https://github.com/canvascat/mdx-editor/compare/v0.1.0...v0.2.0) (2026-12-08)
 
 ### 新功能
